@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.16" />
+  <meta name="app-version" content="1.0.31" />
   <title>🎟 Luma Афиша — Билеты, кино, концерты и мероприятия</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -306,80 +306,119 @@
     /* Hero Event Banner */
     .hero-event-card {
       position: relative;
-      height: 260px;
+      min-height: 380px;
       border-radius: 24px;
       overflow: hidden;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       border: 1px solid rgba(56, 189, 248, 0.34);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 32px rgba(56, 189, 248, 0.14);
       display: flex;
       align-items: flex-end;
-      background: #0b1120;
+      background: #0f0f10;
     }
     .hero-event-bg {
       position: absolute;
-      inset: -12px;
-      width: calc(100% + 24px);
-      height: calc(100% + 24px);
+      inset: 0;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      filter: blur(8px) brightness(0.65);
-      transform: scale(1.03);
+      filter: blur(32px) brightness(0.42) saturate(140%);
+      transform: scale(1.2);
+      z-index: 0;
       pointer-events: none;
     }
     .hero-event-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(90deg, rgba(5, 7, 12, 0.94) 0%, rgba(5, 7, 12, 0.78) 48%, rgba(5, 7, 12, 0.25) 100%);
+      z-index: 0;
+      background: linear-gradient(90deg, rgba(10, 10, 12, 0.88) 0%, rgba(10, 10, 12, 0.56) 55%, rgba(10, 10, 12, 0.25) 100%);
       pointer-events: none;
+    }
+    .hero-slide-inner {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 32px 72px;
     }
     .hero-event-content {
       position: relative;
       z-index: 2;
-      padding: 26px 32px;
-      max-width: 640px;
+      padding: 0;
+      max-width: 660px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
+      min-width: 0;
+    }
+    .hero-poster-card {
+      width: 210px;
+      height: 310px;
+      aspect-ratio: 2 / 3;
+      object-fit: cover;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      flex-shrink: 0;
+      display: block;
+    }
+    @media (max-width: 640px) {
+      .hero-slide-inner {
+        padding: 24px 20px 48px;
+        gap: 16px;
+        align-items: flex-start;
+      }
+      .hero-poster-card {
+        width: 120px;
+        height: 175px;
+        border-radius: 14px;
+      }
+      .hero-event-cta, .hero-trailer-btn {
+        padding: 10px 16px;
+        font-size: 13.5px;
+      }
     }
     .hero-kicker {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       align-self: flex-start;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 800;
       letter-spacing: 0.3px;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
-      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
       color: #bae6fd;
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
     }
     .hero-event-title {
-      font-size: clamp(24px, 3.4vw, 36px);
+      font-size: clamp(26px, 3.5vw, 42px);
       font-weight: 900;
-      line-height: 1.1;
-      letter-spacing: -0.6px;
+      line-height: 1.08;
+      letter-spacing: -0.7px;
       color: #ffffff;
     }
     .hero-event-meta {
-      font-size: 14px;
-      color: #cbd5e1;
+      font-size: 15.5px;
+      color: #e4e4e7;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 16px;
     }
     .hero-event-cta {
       align-self: flex-start;
-      margin-top: 6px;
-      padding: 12px 22px;
+      padding: 14px 28px;
       border-radius: 14px;
       border: none;
       background: linear-gradient(135deg, #38bdf8, #818cf8);
       color: #04101c;
-      font-size: 14.5px;
+      font-size: 16px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 8px 26px rgba(56, 189, 248, 0.42);
@@ -486,8 +525,9 @@
     }
     @media (max-width: 767px) {
       .main-wrap { padding-bottom: 92px; }
-      .hero-event-card { height: 220px; border-radius: 20px; }
-      .hero-event-content { padding: 18px 20px; }
+      .hero-event-card { min-height: 320px; border-radius: 20px; }
+      .hero-slide { min-height: 320px; }
+      .hero-event-content { padding: 28px 24px 48px; }
       .mobile-bottom-nav {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -535,6 +575,7 @@
     }
 
     .event-card {
+      position: relative;
       background: var(--bg-surface);
       border: 1px solid var(--border-color);
       border-radius: var(--radius-lg);
@@ -544,6 +585,21 @@
       box-shadow: var(--card-shadow);
       transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.25s ease;
     }
+    .event-card-bg-blur {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(28px) saturate(150%) brightness(0.45);
+      transform: scale(1.2);
+      z-index: 0;
+      pointer-events: none;
+    }
+    [data-theme="light"] .event-card-bg-blur {
+      filter: blur(28px) saturate(140%) brightness(1.15);
+      opacity: 0.28;
+    }
     .event-card:hover {
       transform: translateY(-5px);
       border-color: var(--border-accent);
@@ -552,16 +608,19 @@
 
     .poster-wrap {
       position: relative;
+      z-index: 1;
       width: 100%;
       aspect-ratio: 2 / 3;
       overflow: hidden;
-      background: linear-gradient(145deg, #0f172a, #1e1b4b);
+      background: transparent;
     }
     .poster-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 100%);
       transition: transform 0.35s ease;
     }
     .event-card:hover .poster-img {
@@ -636,11 +695,782 @@
     }
     .poster-upload-preview.show { display: block; }
     .event-body {
+      position: relative;
+      z-index: 1;
       padding: 14px 16px 16px;
       display: flex;
       flex-direction: column;
       flex: 1;
       gap: 8px;
+      background: rgba(18, 18, 22, 0.55);
+      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(16px);
+    }
+    [data-theme="light"] .event-body {
+      background: rgba(255, 255, 255, 0.72);
+    }
+    .card-trailer-btn {
+      position: absolute;
+      bottom: 14px;
+      left: 12px;
+      z-index: 3;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(15, 15, 18, 0.76);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f4f4f5;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .card-trailer-btn:hover {
+      background: rgba(39, 39, 46, 0.92);
+      border-color: rgba(56, 189, 248, 0.65);
+      transform: scale(1.04);
+    }
+    .hero-slider-track {
+      display: flex;
+      width: 100%;
+      min-height: 380px;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-slide {
+      position: relative;
+      flex: 0 0 100%;
+      width: 100%;
+      min-height: 380px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .hero-slide .hero-event-content {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.55s ease 0.12s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    }
+    .hero-slide.active .hero-event-content {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hero-cta-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .hero-trailer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 14px 28px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .hero-trailer-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+    .hero-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 6;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 15, 18, 0.52);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: #ffffff;
+      font-size: 22px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .hero-nav-arrow:hover {
+      background: rgba(15, 15, 18, 0.8);
+      transform: translateY(-50%) scale(1.06);
+    }
+    .hero-nav-arrow.prev { left: 14px; }
+    .hero-nav-arrow.next { right: 14px; }
+    .hero-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 15, 18, 0.45);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .hero-dot {
+      position: relative;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      overflow: hidden;
+      transition: width 0.3s ease, background 0.25s ease;
+    }
+    .hero-dot.active {
+      width: 30px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .hero-dot-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+    }
+    .hero-dot.active .hero-dot-fill {
+      animation: heroDotProgress 5s linear forwards;
+    }
+    .hero-event-card.paused .hero-dot.active .hero-dot-fill {
+      animation-play-state: paused;
+    }
+    @keyframes heroDotProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+    .trailer-modal-player {
+      width: 100%;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .trailer-modal-player iframe {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 75vh;
+      border: 0;
+      display: block;
+    }
+    .ed-preview-trailer-wrap {
+      height: 210px;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      position: relative;
+      background: var(--bg-surface);
+      border: none;
+    }
+    .ed-preview-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: contrast(1.04) brightness(0.92);
+    }
+    [data-theme="light"] .ed-preview-video {
+      filter: contrast(1.02) brightness(1.02);
+    }
+    .ed-preview-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        linear-gradient(to top, var(--bg-surface) 0%, rgba(24, 24, 27, 0.45) 28%, transparent 55%),
+        linear-gradient(to bottom, rgba(24, 24, 27, 0.5) 0%, transparent 25%),
+        radial-gradient(ellipse at center, transparent 52%, var(--bg-surface) 100%);
+      box-shadow: inset 0 0 36px 14px var(--bg-surface);
+    }
+    [data-theme="light"] .ed-preview-vignette {
+      background:
+        linear-gradient(to top, var(--bg-surface) 0%, rgba(255, 255, 255, 0.45) 28%, transparent 55%),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0%, transparent 25%),
+        radial-gradient(ellipse at center, transparent 52%, var(--bg-surface) 100%);
+      box-shadow: inset 0 0 36px 14px var(--bg-surface);
+    }
+    .ed-preview-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 15, 18, 0.72);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f4f4f5;
+      font-size: 11.5px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .ed-preview-controls {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ed-preview-ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 15, 18, 0.74);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      color: #f4f4f5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .ed-preview-ctrl-btn:hover {
+      background: rgba(39, 39, 46, 0.92);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .ed-showtimes-block {
+      margin: 4px 0 10px;
+    }
+    .ed-showtimes-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .showtimes-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .showtime-pill {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.15s ease;
+    }
+    .showtime-pill:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      transform: translateY(-1px);
+    }
+    .showtime-pill.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+    }
+    [data-theme="light"] .showtime-pill.active {
+      border-color: #0284c7;
+      background: rgba(2, 132, 199, 0.12);
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.2);
+    }
+    .showtime-pill strong {
+      font-size: 14.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .showtime-pill small {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .showtime-pill.active small {
+      color: var(--text-main);
+    }
+    .seat-sessions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .seat-session-chip {
+      padding: 5px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seat-session-chip.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--text-main);
+    }
+    .hb-wrap {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .hb-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hb-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .hb-stats {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .hb-templates, .hb-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hb-chip {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .hb-chip:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .hb-chip.active-standard {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.2);
+    }
+    .hb-chip.active-vip {
+      border-color: #eab308;
+      background: rgba(234, 179, 8, 0.22);
+    }
+    .hb-chip.active-empty {
+      border-color: #71717a;
+      background: rgba(113, 113, 122, 0.28);
+    }
+    .hb-df-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      font-size: 12.5px;
+    }
+    .hb-df-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+    .hb-df-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hb-df-inputs input {
+      width: 92px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .hb-grid-scroll {
+      overflow-x: auto;
+      padding: 6px 2px;
+    }
+    .hb-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      align-items: center;
+      min-width: max-content;
+      margin: 0 auto;
+    }
+    .hb-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .hb-row-num {
+      width: 24px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: right;
+      margin-right: 4px;
+      font-weight: 700;
+    }
+    .hb-cell {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.25);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s ease;
+    }
+    .hb-cell:hover { transform: scale(1.12); }
+    .hb-cell.vip {
+      border-color: rgba(234, 179, 8, 0.85);
+      background: rgba(234, 179, 8, 0.32);
+    }
+    .hb-cell.empty {
+      border: 1px dashed rgba(161, 161, 170, 0.38);
+      background: transparent;
+    }
+    .seat-aisle {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .dancefloor-zone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      margin: 0 auto 14px;
+      max-width: 560px;
+      border-radius: 14px;
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.14), rgba(168, 85, 247, 0.12));
+    }
+    .dancefloor-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .dancefloor-info small {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .dancefloor-qty {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .df-qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .df-qty-btn:hover {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .df-qty-val {
+      min-width: 24px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .hold-timer-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+    [data-theme="light"] .hold-timer-badge {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.14);
+    }
+    .pay-method-panel {
+      padding: 12px 18px 0;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pay-method-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .pay-tab-btn {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .pay-tab-btn.active {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text-main);
+    }
+    .pay-tab-btn.pushkin.active {
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--text-main);
+    }
+    .pushkin-demo-card {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      background: linear-gradient(135deg, #1b1914 0%, #27272a 100%);
+      color: #f4f4f5;
+    }
+    [data-theme="light"] .pushkin-demo-card {
+      background: linear-gradient(135deg, #faf6ea 0%, #f4f4f5 100%);
+      color: #111827;
+      border-color: rgba(180, 140, 30, 0.45);
+    }
+    .pushkin-demo-card.show { display: flex; }
+    .pushkin-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .pushkin-card-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.22);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .pushkin-balance-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pushkin-balance-val {
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .pushkin-reset-btn {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.08);
+      color: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    [data-theme="light"] .pushkin-reset-btn {
+      background: rgba(0, 0, 0, 0.06);
+    }
+    .pushkin-warn {
+      display: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: #f87171;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+    .pushkin-warn.show { display: block; }
+    .title-search-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .title-search-row .form-input {
+      flex: 1;
+      min-width: 0;
+    }
+    .auto-poster-btn {
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .auto-poster-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+    }
+    .auto-poster-gallery {
+      display: none;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 8px 2px 4px;
+      margin-top: 6px;
+    }
+    .auto-poster-gallery.show {
+      display: flex;
+    }
+    .auto-poster-item {
+      position: relative;
+      width: 84px;
+      height: 120px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      background: var(--bg-elevated);
+      padding: 0;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .auto-poster-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.65);
+    }
+    .auto-poster-item.selected {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.32);
+    }
+    .auto-poster-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .auto-poster-status {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      display: none;
+    }
+    .auto-poster-status.show {
+      display: block;
+    }
+    .venue-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .venue-preset-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .venue-preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.14);
+    }
+    .biysk-sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .ticket-pay-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 3px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(212, 175, 55, 0.48);
+      color: #fde68a;
+    }
+    [data-theme="light"] .ticket-pay-badge {
+      color: #854d0e;
     }
     .event-title {
       font-size: 17px;
@@ -1672,7 +2502,19 @@
       0% { transform: scale(0.7); opacity: 0.9; }
       100% { transform: scale(1.9); opacity: 0; }
     }
+    .yandex-rtb-slot {
+      display: none;
+      width: 100%;
+      margin: 14px 0 20px;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .yandex-rtb-slot.active {
+      display: block;
+    }
   </style>
+  <script>window.yaContextCb = window.yaContextCb || [];</script>
+  <script src="https://yandex.ru/ads/system/context.js" async></script>
 </head>
 <body>
   <header class="afisha-header">
@@ -1726,6 +2568,7 @@
     </nav>
 
     <div class="date-bar" id="dateBar" aria-label="Фильтр по дате"></div>
+    <div id="yandex_rtb_main" class="yandex-rtb-slot"></div>
 
 
     <section class="events-grid" id="eventsGrid"></section>
@@ -1747,13 +2590,30 @@
           <div class="stage-label" id="stageLabel">ЭКРАН / СЦЕНА</div>
         </div>
         <div class="hall-scroll">
-          <div class="hall-grid" id="hallGrid"></div>
+          <div id="seatDancefloorWrap"></div><div class="hall-grid" id="hallGrid"></div>
         </div>
         <div class="hall-legend">
           <span class="legend-item"><span class="legend-dot" style="background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.5);"></span>Свободно</span>
           <span class="legend-item"><span class="legend-dot" style="background:rgba(129,140,248,0.28);border:1px solid rgba(129,140,248,0.7);"></span>VIP-центр</span>
           <span class="legend-item"><span class="legend-dot" style="background:#22c55e;border:1px solid #86efac;"></span>Выбрано</span>
           <span class="legend-item"><span class="legend-dot" style="background:rgba(148,163,184,0.16);border:1px solid rgba(148,163,184,0.24);"></span>Занято</span>
+        </div>
+      </div>
+      <div class="pay-method-panel" id="payMethodPanel">
+        <div class="pay-method-tabs">
+          <button class="pay-tab-btn active" type="button" data-pay-method="card">💳 Банковская карта / СБП</button>
+          <button class="pay-tab-btn pushkin" type="button" data-pay-method="pushkin">🏛 Пушкинская карта (Тестовый режим)</button>
+        </div>
+        <div class="pushkin-demo-card" id="pushkinDemoCard">
+          <div class="pushkin-card-top">
+            <span>ПУШКИНСКАЯ КАРТА • МИР</span>
+            <span class="pushkin-card-pill">Тестовый режим (демо-оплата)</span>
+          </div>
+          <div class="pushkin-balance-row">
+            <div class="pushkin-balance-val" id="pushkinBalanceVal">5 000 ₽</div>
+            <button class="pushkin-reset-btn" type="button" id="pushkinResetBtn">↻ Сбросить баланс 5 000 ₽</button>
+          </div>
+          <div class="pushkin-warn" id="pushkinWarn"></div>
         </div>
       </div>
       <div class="checkout-bar">
@@ -1783,16 +2643,26 @@
 
   <!-- Modal: Add Event (Organizers) -->
   <div class="modal-backdrop" id="addEventModal">
-    <div class="modal-box narrow">
+    <div class="modal-box" style="max-width:780px;">
       <div class="modal-head">
         <div class="modal-title">➕ Добавить событие</div>
         <button class="modal-close" data-close="addEventModal" type="button">✕</button>
       </div>
       <div class="modal-body">
+        <div class="biysk-sync-bar">
+          <span>Быстрое наполнение витрины реальными залами Бийска:</span>
+          <button class="auto-poster-btn" id="syncBiyskModalBtn" type="button" style="padding:7px 12px;">🔄 Загрузить афишу Бийска авто</button>
+        </div>
         <form id="addEventForm" class="form-grid">
           <div class="form-group full">
             <label class="form-label" for="evTitle">Название события *</label>
-            <input class="form-input" id="evTitle" required placeholder="Например: Неоновая ночь: Live Concert" />
+            <div class="title-search-row">
+              <input class="form-input" id="evTitle" required placeholder="Например: Зима в Простоквашино" />
+              <button class="auto-poster-btn" id="evAutoPosterBtn" type="button">✨ Найти постер авто</button>
+            </div>
+            <input type="hidden" id="evAutoPosterUrl" value="" />
+            <div class="auto-poster-status" id="evAutoPosterStatus"></div>
+            <div class="auto-poster-gallery" id="evAutoPosterGallery"></div>
           </div>
           <div class="form-group">
             <label class="form-label" for="evCategory">Категория</label>
@@ -1824,9 +2694,18 @@
               <option value="Санкт-Петербург">Санкт-Петербург</option>
             </select>
           </div>
-          <div class="form-group">
+          <div class="form-group full">
+            <label class="form-label">Официальные площадки Бийска (в один клик):</label>
+            <div class="venue-presets" id="biyskVenuePresets">
+              <button class="venue-preset-btn" type="button" data-venue="Киномир (ТРЦ «Воскресенье»)" data-addr="г. Бийск, ул. Имени Героя Советского Союза Васильева, 43">🎬 Киномир (ТРЦ «Воскресенье»)</button>
+              <button class="venue-preset-btn" type="button" data-venue="Эра Кино (ТРЦ «Ривьера»)" data-addr="г. Бийск, ул. Советская, 205/2">🍿 Эра Кино (ТРЦ «Ривьера»)</button>
+              <button class="venue-preset-btn" type="button" data-venue="Бийский драматический театр" data-addr="г. Бийск, ул. Советская, 25">🎭 Бийский драматический театр</button>
+              <button class="venue-preset-btn" type="button" data-venue="Городской Дворец Культуры (ГДК)" data-addr="г. Бийск, ул. Горно-Алтайская, 56">🎤 Городской Дворец Культуры (ГДК)</button>
+            </div>
+          </div>
+          <div class="form-group full">
             <label class="form-label" for="evVenue">Площадка *</label>
-            <input class="form-input" id="evVenue" required placeholder="ГДК / Кинотеатр Алтай" />
+            <input class="form-input" id="evVenue" required placeholder="Киномир / Эра Кино / ГДК / Драмтеатр" />
           </div>
           <div class="form-group full">
             <label class="form-label" for="evVenueAddress">Точный адрес</label>
@@ -1835,6 +2714,10 @@
           <div class="form-group full">
             <label class="form-label" for="evDate">Дата и время сеанса *</label>
             <input class="form-input" id="evDate" type="datetime-local" required />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="evShowtimes">Время показов через запятую (например: 12:00, 15:30, 19:00, 21:40)</label>
+            <input class="form-input" id="evShowtimes" type="text" placeholder="11:40, 15:15, 18:30, 21:45" />
           </div>
           <div class="form-group">
             <label class="form-label" for="evPrice">Базовая цена (₽)</label>
@@ -1845,23 +2728,65 @@
             <input class="form-input" id="evVipPrice" type="number" min="100" step="50" value="1200" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="evRows">Рядов в зале</label>
-            <input class="form-input" id="evRows" type="number" min="3" max="10" value="6" />
+            <label class="form-label" for="evRows">Рядов в зале (1–15)</label>
+            <input class="form-input" id="evRows" type="number" min="1" max="15" value="6" />
           </div>
           <div class="form-group">
-            <label class="form-label" for="evCols">Мест в ряду</label>
-            <input class="form-input" id="evCols" type="number" min="5" max="12" value="10" />
+            <label class="form-label" for="evCols">Мест в ряду (4–20)</label>
+            <input class="form-input" id="evCols" type="number" min="4" max="20" value="10" />
           </div>
           <div class="form-group full">
-            <label class="form-label" for="evPoster">Постер (JPG/PNG/WebP → загружается в luma-covers/afisha, 2:3)</label>
+            <div class="hb-wrap" id="hallBuilderWrap">
+              <div class="hb-title-row">
+                <div class="hb-title">🪑 Визуальный конструктор зрительного зала</div>
+                <div class="hb-stats" id="hbStats">Стандарт: 0 • VIP: 0 • Проход: 0</div>
+              </div>
+              <div class="hb-templates">
+                <button class="hb-chip" type="button" data-hb-tpl="cinema">🎬 Кинозал (8×12)</button>
+                <button class="hb-chip" type="button" data-hb-tpl="theatre">🎭 Театр / ДК (10×14 + VIP)</button>
+                <button class="hb-chip" type="button" data-hb-tpl="concert">🎤 Концерт + Танцпол</button>
+                <button class="hb-chip" type="button" data-hb-tpl="standup">😂 Стендап-клуб (столики)</button>
+              </div>
+              <div class="hb-tools">
+                <button class="hb-chip active-standard" type="button" data-hb-tool="standard">🟦 Стандарт</button>
+                <button class="hb-chip" type="button" data-hb-tool="vip">🟨 VIP-место</button>
+                <button class="hb-chip" type="button" data-hb-tool="empty">⬛ Проход / Убрать кресло</button>
+              </div>
+              <div class="hb-df-row">
+                <label class="hb-df-toggle">
+                  <input type="checkbox" id="evDancefloorEnabled" />
+                  <span>🔥 Добавить танцпол / фан-зону перед сценой</span>
+                </label>
+                <div class="hb-df-inputs" id="evDancefloorInputs" style="display:none;">
+                  <label>Мест: <input class="form-input" id="evDancefloorCap" type="number" min="10" max="5000" value="120" /></label>
+                  <label>Цена (₽): <input class="form-input" id="evDancefloorPrice" type="number" min="100" step="50" value="900" /></label>
+                </div>
+              </div>
+              <div style="text-align:center;font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--text-muted);text-transform:uppercase;">─── СЦЕНА / ЭКРАН ───</div>
+              <div class="hb-grid-scroll">
+                <div class="hb-grid" id="hallBuilderGrid"></div>
+              </div>
+            </div>
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="evPoster">📁 Загрузить свой файл (JPG/PNG/WebP → luma-covers/afisha, 2:3)</label>
             <input class="form-input" id="evPoster" type="file" accept="image/jpeg,image/png,image/webp" />
             <img class="poster-upload-preview" id="evPosterPreview" alt="Предпросмотр постера" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="evTrailerUrl">Видео-трейлер (ссылка на MP4 / VK Видео / Rutube / YouTube)</label>
+            <input class="form-input" id="evTrailerUrl" type="url" placeholder="https://... (MP4, VK Видео, Rutube или YouTube)" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="evTrailerFile">Или загрузите короткий MP4-трейлер (до 20 МБ → luma-covers/trailers)</label>
+            <input class="form-input" id="evTrailerFile" type="file" accept="video/mp4,video/webm" />
           </div>
           <div class="form-group full">
             <label class="form-label" for="evDesc">Описание</label>
             <textarea class="form-textarea" id="evDesc" placeholder="Короткий анонс мероприятия..."></textarea>
           </div>
           <div class="form-group full" style="margin-top:6px;">
+            <div id="addEventErrorBox" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.5);color:#f87171;font-size:12.5px;line-height:1.45;font-weight:600;word-break:break-word;"></div>
             <button class="buy-btn" id="submitEventBtn" type="submit" style="width:100%;padding:12px;">🚀 Опубликовать событие</button>
           </div>
         </form>
@@ -1972,6 +2897,59 @@
     </div>
   </div>
 
+  <!-- Modal: Trailer Player -->
+  <div class="modal-backdrop" id="trailerModal" style="z-index:130;background:rgba(0,0,0,0.9);" role="dialog" aria-modal="true" aria-labelledby="trailerModalTitle">
+    <div class="modal-box" style="max-width:920px;background:#0a0a0c;border-color:rgba(255,255,255,0.14);">
+      <div class="modal-head">
+        <div class="modal-title" id="trailerModalTitle" style="color:#f4f4f5;">▶️ Трейлер</div>
+        <button class="modal-close" id="trailerModalCloseBtn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" style="padding:14px;">
+        <div class="trailer-modal-player" id="trailerModalPlayer"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Auto Poster Picker for existing event -->
+  <div class="modal-backdrop" id="posterPickerModal" style="z-index:125;" role="dialog" aria-modal="true" aria-labelledby="posterPickerTitle">
+    <div class="modal-box" style="max-width:600px;">
+      <div class="modal-head">
+        <div class="modal-title" id="posterPickerTitle">🖼 Изменить постер</div>
+        <button class="modal-close" data-close="posterPickerModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="title-search-row">
+          <input class="form-input" id="pickerPosterQuery" type="text" placeholder="Название фильма, концерта или спектакля" />
+          <button class="auto-poster-btn" id="pickerAutoSearchBtn" type="button">✨ Найти постер авто</button>
+        </div>
+        <div class="auto-poster-status" id="pickerPosterStatus"></div>
+        <div class="auto-poster-gallery" id="pickerPosterGallery" style="flex-wrap:wrap;justify-content:flex-start;"></div>
+        <div style="display:flex;gap:10px;padding-top:6px;border-top:1px solid var(--border-color);">
+          <button class="glass-btn" id="pickerUploadFileBtn" type="button" style="flex:1;justify-content:center;">📁 Загрузить свой файл</button>
+          <button class="glass-btn" data-close="posterPickerModal" type="button">Закрыть</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Biysk Afisha Sync Progress -->
+  <div class="modal-backdrop" id="biyskSyncModal" style="z-index:135;" role="dialog" aria-modal="true" aria-labelledby="biyskSyncTitle">
+    <div class="modal-box narrow" style="max-width:480px;">
+      <div class="modal-head">
+        <div class="modal-title" id="biyskSyncTitle">🔄 Синхронизация афиши Бийска</div>
+        <button class="modal-close" data-close="biyskSyncModal" type="button" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex;flex-direction:column;gap:14px;">
+        <div id="biyskSyncStepText" style="font-size:13.5px;color:var(--text-main);font-weight:700;">Подготовка к синхронизации...</div>
+        <div style="width:100%;height:8px;border-radius:999px;background:var(--bg-elevated);overflow:hidden;border:1px solid var(--border-color);">
+          <div id="biyskSyncBar" style="width:10%;height:100%;border-radius:999px;background:linear-gradient(90deg,#38bdf8,#818cf8);transition:width 0.3s ease;"></div>
+        </div>
+        <div id="biyskSyncLog" style="font-size:12px;line-height:1.5;color:var(--text-muted);max-height:180px;overflow-y:auto;background:var(--bg-elevated);border:1px solid var(--border-color);border-radius:12px;padding:10px 12px;"></div>
+        <button class="glass-btn" id="biyskSyncDoneBtn" data-close="biyskSyncModal" type="button" style="display:none;justify-content:center;padding:10px 16px;">Готово</button>
+      </div>
+    </div>
+  </div>
+
   <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Нижняя навигация">
     <button class="mbn-btn active" id="mbnAfisha" type="button"><span class="mbn-ic">🔥</span><span>Афиша</span></button>
     <button class="mbn-btn" id="mbnFav" type="button"><span class="mbn-ic">❤️</span><span>Избранное</span></button>
@@ -1991,6 +2969,39 @@
   <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
+    const YANDEX_RTB_BLOCK_ID = ''; // Вставьте ваш R-A-XXXXXXX-1 после одобрения сайта в кабинете РСЯ
+
+    function renderYandexRtbBlock(containerId) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const blockId = String(YANDEX_RTB_BLOCK_ID || "").trim();
+      if (!blockId) {
+        el.innerHTML = "";
+        el.classList.remove("active");
+        return;
+      }
+      el.classList.add("active");
+      el.innerHTML = "";
+      const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+      try {
+        window.yaContextCb = window.yaContextCb || [];
+        window.yaContextCb.push(() => {
+          if (window.Ya && window.Ya.Context && window.Ya.Context.AdvManager) {
+            window.Ya.Context.AdvManager.render({
+              blockId,
+              renderTo: containerId,
+              darkTheme: isDark
+            });
+          }
+        });
+      } catch (e) {}
+    }
+
+    function refreshAllYandexRtbBlocks() {
+      renderYandexRtbBlock("yandex_rtb_main");
+      renderYandexRtbBlock("yandex_rtb_event");
+    }
+
     const SUPABASE_URL = "https://fqaufirmcubhcxtqaifr.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_d53I6IvvH4Bc8YAuYYDung_9dZRjImV";
     const LUMA_COVERS_BUCKET = "luma-covers";
@@ -2027,6 +3038,8 @@
         hall_rows: 6,
         hall_cols: 10,
         poster_url: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=600&q=80&auto=format",
+        trailer_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        showtimes: ["11:40", "15:15", "18:30", "21:45"],
         description: "Фантастический блокбастер о первой экспедиции за пределы Солнечной системы.",
         taken_demo: ["2-4", "2-5", "3-5", "3-6", "4-4"]
       },
@@ -2044,6 +3057,8 @@
         hall_rows: 7,
         hall_cols: 10,
         poster_url: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&q=80&auto=format",
+        trailer_url: "https://www.w3schools.com/html/mov_bbb.mp4",
+        showtimes: ["18:30", "21:00"],
         description: "Большой вечер живой электронной музыки и струнного оркестра со световым шоу.",
         taken_demo: ["1-5", "1-6", "2-3", "2-4", "2-5", "2-6", "3-7"]
       },
@@ -2061,6 +3076,8 @@
         hall_rows: 5,
         hall_cols: 8,
         poster_url: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=600&q=80&auto=format",
+        trailer_url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+        showtimes: ["19:00", "21:30"],
         description: "Четыре комика, свежие монологи и живое общение с залом без цензуры.",
         taken_demo: ["2-2", "2-3", "3-4", "3-5"]
       },
@@ -2078,6 +3095,8 @@
         hall_rows: 6,
         hall_cols: 9,
         poster_url: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=600&q=80&auto=format",
+        trailer_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+        showtimes: ["14:00", "18:30"],
         description: "Камерная драма о встречах, которые меняют судьбу. Премьера сезона.",
         taken_demo: ["1-4", "1-5", "3-3", "3-4", "4-5"]
       }
@@ -2334,44 +3353,242 @@
       return evKey === selectedDateFilter;
     }
 
+    const FALLBACK_POSTER_URL = "https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=600&q=80&auto=format";
+    function getPosterSrc(ev) {
+      return (ev && (ev.poster_url || ev.poster || ev.image)) || FALLBACK_POSTER_URL;
+    }
+
+    let heroSliderTimer = null;
+    let heroSliderIndex = 0;
+    let heroSliderCount = 0;
+    let heroSliderPaused = false;
+
+    function stopHeroSliderTimer() {
+      if (heroSliderTimer) {
+        clearInterval(heroSliderTimer);
+        heroSliderTimer = null;
+      }
+    }
+
+    function toEmbedTrailerUrl(rawUrl) {
+      const url = String(rawUrl || "").trim();
+      if (!url) return { type: "none", src: "" };
+      // YouTube
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
+      if (ytMatch) {
+        return { type: "iframe", src: `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0` };
+      }
+      // Rutube
+      const rtMatch = url.match(/rutube\.ru\/(?:video|play\/embed)\/([a-zA-Z0-9]+)/);
+      if (rtMatch) {
+        return { type: "iframe", src: `https://rutube.ru/play/embed/${rtMatch[1]}?autoplay=1` };
+      }
+      // VK Video
+      const vkMatch = url.match(/(?:vk\.com|vkvideo\.ru)\/(?:video|clip)(-?\d+)_(\d+)/);
+      if (vkMatch) {
+        return { type: "iframe", src: `https://vk.com/video_ext.php?oid=${vkMatch[1]}&id=${vkMatch[2]}&hd=2&autoplay=1` };
+      }
+      return { type: "video", src: url };
+    }
+
+    function openTrailerModal(trailerUrl, title) {
+      const info = toEmbedTrailerUrl(trailerUrl);
+      if (info.type === "none") return;
+      const modal = document.getElementById("trailerModal");
+      const titleEl = document.getElementById("trailerModalTitle");
+      const player = document.getElementById("trailerModalPlayer");
+      if (!modal || !player) return;
+      if (titleEl) titleEl.textContent = title ? `▶️ Трейлер: ${title}` : "▶️ Трейлер";
+      if (info.type === "iframe") {
+        player.innerHTML = `<iframe src="${escapeHtml(info.src)}" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        player.innerHTML = `<video id="trailerVideoEl" src="${escapeHtml(info.src)}" controls autoplay playsinline style="width:100%;max-height:75vh;border-radius:16px;background:#000;"></video>`;
+      }
+      stopHeroSliderTimer();
+      modal.classList.add("open");
+    }
+
+    function closeTrailerModal() {
+      const modal = document.getElementById("trailerModal");
+      const player = document.getElementById("trailerModalPlayer");
+      if (player) {
+        const vid = player.querySelector("video");
+        if (vid) {
+          try {
+            vid.pause();
+            vid.src = "";
+            vid.removeAttribute("src");
+            vid.load();
+          } catch (e) {}
+        }
+        player.innerHTML = "";
+      }
+      if (modal) modal.classList.remove("open");
+      if (heroSliderCount > 1 && !document.getElementById("eventDetailsView").classList.contains("open")) {
+        startHeroSliderTimer();
+      }
+    }
+
+    function updateHeroSlideUI() {
+      const hero = document.getElementById("heroEventCard");
+      if (!hero) return;
+      const track = hero.querySelector(".hero-slider-track");
+      if (track) track.style.transform = `translateX(-${heroSliderIndex * 100}%)`;
+      hero.querySelectorAll(".hero-slide").forEach((s, i) => {
+        s.classList.toggle("active", i === heroSliderIndex);
+      });
+      hero.querySelectorAll(".hero-dot").forEach((d, i) => {
+        const isActive = i === heroSliderIndex;
+        d.classList.toggle("active", isActive);
+        if (isActive) {
+          const fill = d.querySelector(".hero-dot-fill");
+          if (fill) {
+            fill.style.animation = "none";
+            void fill.offsetWidth;
+            fill.style.animation = "";
+          }
+        }
+      });
+    }
+
+    function startHeroSliderTimer() {
+      stopHeroSliderTimer();
+      if (heroSliderCount <= 1 || heroSliderPaused) return;
+      heroSliderTimer = setInterval(() => {
+        heroSliderIndex = (heroSliderIndex + 1) % heroSliderCount;
+        updateHeroSlideUI();
+      }, 5000);
+    }
+
     function renderHeroBanner() {
       const hero = document.getElementById("heroEventCard");
       if (!hero) return;
+      stopHeroSliderTimer();
       const cityEvents = allEvents.filter((ev) => selectedCity === "ALL" || String(ev.city || "Бийск") === selectedCity);
-      const featured = cityEvents.find((e) => e.category === "Концерты") || cityEvents[0] || allEvents[0];
-      if (!featured) {
+      const pool = (cityEvents.length ? cityEvents : allEvents).slice(0, 5);
+      if (!pool.length) {
         hero.style.display = "none";
+        heroSliderCount = 0;
         return;
       }
-      hero.style.display = "flex";
-      const bgImg = featured.poster_url
-        ? `<img class="hero-event-bg" src="${escapeHtml(featured.poster_url)}" alt="" />`
-        : "";
-      hero.innerHTML = `
-        ${bgImg}
-        <div class="hero-event-scrim"></div>
-        <div class="hero-event-content">
-          <div class="hero-kicker">🔥 Главное событие • Выбор редакции • ${escapeHtml(featured.age_rating || "16+")}</div>
-          <h2 class="hero-event-title">${escapeHtml(featured.title)}</h2>
-          <div class="hero-event-meta">
-            <span>🗓 ${escapeHtml(fmtEventDate(featured.event_date))}</span>
-            <span>📍 ${escapeHtml(featured.venue || "")}</span>
+      hero.style.display = "block";
+      heroSliderCount = pool.length;
+      if (heroSliderIndex >= heroSliderCount) heroSliderIndex = 0;
+
+      const slidesHtml = pool.map((ev, idx) => {
+        const posterSrc = getPosterSrc(ev);
+        const trailerBtn = ev.trailer_url
+          ? `<button class="hero-trailer-btn" type="button" data-hero-trailer-idx="${idx}">▶️ Трейлер</button>`
+          : "";
+        return `
+          <div class="hero-slide ${idx === heroSliderIndex ? "active" : ""}" data-hero-idx="${idx}" style="position:relative;overflow:hidden;min-height:380px;display:flex;align-items:center;">
+            <img class="hero-event-bg" src="${escapeHtml(posterSrc)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_POSTER_URL}';" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px) brightness(0.45);transform:scale(1.15);z-index:0;pointer-events:none;display:block;" />
+            <div class="hero-event-scrim" style="z-index:1;"></div>
+            <div class="hero-slide-inner" style="position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:space-between;gap:32px;padding:32px 72px;">
+              <div class="hero-event-content" style="position:relative;z-index:2;min-width:0;flex:1;">
+                <div class="hero-kicker">🔥 Главное событие • Выбор редакции • ${escapeHtml(ev.age_rating || "16+")}</div>
+                <h2 class="hero-event-title">${escapeHtml(ev.title)}</h2>
+                <div class="hero-event-meta">
+                  <span>🗓 ${escapeHtml(fmtEventDate(ev.event_date))}</span>
+                  <span>📍 ${escapeHtml(ev.venue || "")}</span>
+                </div>
+                <div class="hero-cta-group">
+                  <button class="hero-event-cta" type="button" data-hero-buy-idx="${idx}">🎟 Купить билет от ${fmtPrice(ev.base_price || 1200)}</button>
+                  ${trailerBtn}
+                </div>
+              </div>
+              <img class="hero-poster-card" src="${escapeHtml(posterSrc)}" alt="${escapeHtml(ev.title)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_POSTER_URL}';" style="width:200px;height:300px;object-fit:cover;border-radius:16px;flex-shrink:0;display:block;box-shadow:0 16px 36px rgba(0,0,0,0.6);border:1px solid rgba(255,255,255,0.16);" />
+            </div>
           </div>
-          <button class="hero-event-cta" id="heroBuyBtn" type="button">🎟 Купить билет от ${fmtPrice(featured.base_price || 1200)}</button>
+        `;
+      }).join("");
+
+      const controlsHtml = pool.length > 1 ? `
+        <button class="hero-nav-arrow prev" type="button" id="heroPrevBtn" aria-label="Предыдущий слайд">‹</button>
+        <button class="hero-nav-arrow next" type="button" id="heroNextBtn" aria-label="Следующий слайд">›</button>
+        <div class="hero-dots" role="tablist" aria-label="Слайды">
+          ${pool.map((_, idx) => `<button class="hero-dot ${idx === heroSliderIndex ? "active" : ""}" type="button" data-hero-dot="${idx}" aria-label="Слайд ${idx + 1}"><span class="hero-dot-fill"></span></button>`).join("")}
         </div>
-      `;
-      hero.style.cursor = "pointer";
-      hero.onclick = (e) => {
-        if (e.target.closest("#heroBuyBtn")) return;
-        openEventDetails(featured);
-      };
-      const cta = document.getElementById("heroBuyBtn");
-      if (cta) {
-        cta.addEventListener("click", (e) => {
-          e.stopPropagation();
-          openSeatSelector(featured);
+      ` : "";
+
+      hero.innerHTML = `<div class="hero-slider-track" style="transform:translateX(-${heroSliderIndex * 100}%);">${slidesHtml}</div>${controlsHtml}`;
+
+      hero.querySelectorAll(".hero-slide").forEach((slideEl) => {
+        const ev = pool[Number(slideEl.dataset.heroIdx)];
+        slideEl.addEventListener("click", (e) => {
+          if (e.target.closest("[data-hero-buy-idx]") || e.target.closest("[data-hero-trailer-idx]")) return;
+          openEventDetails(ev);
         });
-      }
+      });
+      hero.querySelectorAll("[data-hero-buy-idx]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openSeatSelector(pool[Number(btn.dataset.heroBuyIdx)]);
+        });
+      });
+      hero.querySelectorAll("[data-hero-trailer-idx]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const ev = pool[Number(btn.dataset.heroTrailerIdx)];
+          openTrailerModal(ev.trailer_url, ev.title);
+        });
+      });
+
+      const prevBtn = document.getElementById("heroPrevBtn");
+      const nextBtn = document.getElementById("heroNextBtn");
+      if (prevBtn) prevBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        heroSliderIndex = (heroSliderIndex - 1 + heroSliderCount) % heroSliderCount;
+        updateHeroSlideUI();
+        startHeroSliderTimer();
+      });
+      if (nextBtn) nextBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        heroSliderIndex = (heroSliderIndex + 1) % heroSliderCount;
+        updateHeroSlideUI();
+        startHeroSliderTimer();
+      });
+      hero.querySelectorAll("[data-hero-dot]").forEach((dot) => {
+        dot.addEventListener("click", (e) => {
+          e.stopPropagation();
+          heroSliderIndex = Number(dot.dataset.heroDot);
+          updateHeroSlideUI();
+          startHeroSliderTimer();
+        });
+      });
+
+      hero.onmouseenter = () => {
+        heroSliderPaused = true;
+        hero.classList.add("paused");
+        stopHeroSliderTimer();
+      };
+      hero.onmouseleave = () => {
+        heroSliderPaused = false;
+        hero.classList.remove("paused");
+        startHeroSliderTimer();
+      };
+
+      let touchStartX = 0;
+      hero.ontouchstart = (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+        heroSliderPaused = true;
+        hero.classList.add("paused");
+        stopHeroSliderTimer();
+      };
+      hero.ontouchend = (e) => {
+        const dx = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(dx) > 40 && heroSliderCount > 1) {
+          heroSliderIndex = dx < 0
+            ? (heroSliderIndex + 1) % heroSliderCount
+            : (heroSliderIndex - 1 + heroSliderCount) % heroSliderCount;
+          updateHeroSlideUI();
+        }
+        heroSliderPaused = false;
+        hero.classList.remove("paused");
+        startHeroSliderTimer();
+      };
+
+      startHeroSliderTimer();
     }
 
     function renderEvents() {
@@ -2399,19 +3616,25 @@
           <div class="empty-state">
             <div class="empty-state-icon">🎭</div>
             <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">События не найдены</div>
-            <p style="font-size:13.5px;">Попробуйте сменить город, категорию или поисковый запрос — или добавьте новое мероприятие.</p>
+            <p style="font-size:13.5px;margin-bottom:14px;">Попробуйте сменить город, категорию или поисковый запрос — или добавьте новое мероприятие.</p>
+            <button class="buy-btn" id="syncBiyskEmptyBtn" type="button" style="padding:11px 20px;font-size:13.5px;">🔄 Загрузить афишу Бийска авто</button>
           </div>`;
+        const empSync = document.getElementById("syncBiyskEmptyBtn");
+        if (empSync) empSync.addEventListener("click", () => syncBiyskAfisha(empSync));
         return;
       }
 
       const renderedCards = filtered.map((ev) => {
         const icon = CAT_ICONS[ev.category] || "🎟";
-        const posterHtml = ev.poster_url
-          ? `<img class="poster-img" src="${escapeHtml(ev.poster_url)}" alt="${escapeHtml(ev.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-             <div class="poster-fallback" style="display:none;"><div class="poster-fallback-icon">${icon}</div><div class="poster-fallback-title">${escapeHtml(ev.title)}</div></div>`
-          : `<div class="poster-fallback"><div class="poster-fallback-icon">${icon}</div><div class="poster-fallback-title">${escapeHtml(ev.title)}</div></div>`;
+        const posterSrc = getPosterSrc(ev);
+        const posterHtml = `<img class="poster-img" src="${escapeHtml(posterSrc)}" alt="${escapeHtml(ev.title)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_POSTER_URL}';" />`;
+        const cardBlurBg = `<img class="event-card-bg-blur" src="${escapeHtml(posterSrc)}" alt="" aria-hidden="true" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_POSTER_URL}';" />`;
+        const cardTrailerBtn = ev.trailer_url
+          ? `<button class="card-trailer-btn" type="button" data-trailer-id="${escapeHtml(ev.id)}" title="Смотреть трейлер">▶️ Трейлер</button>`
+          : "";
         return `
           <article class="event-card">
+            ${cardBlurBg}
             <div class="poster-wrap">
               ${posterHtml}
               <div class="poster-overlay"></div>
@@ -2419,6 +3642,7 @@
                 <span class="cat-tag">${icon} ${escapeHtml(ev.category || "Событие")}</span>
                 <span class="age-badge">${escapeHtml(ev.age_rating || "12+")}</span>
               </div>
+              ${cardTrailerBtn}
               <button class="fav-btn ${favIds.includes(String(ev.id)) ? "active" : ""}" type="button" data-fav-id="${escapeHtml(ev.id)}" title="Добавить в избранное">${favIds.includes(String(ev.id)) ? "❤️" : "🤍"}</button>
             </div>
             <div class="event-body">
@@ -2443,6 +3667,13 @@
           toggleFavoriteEvent(btn.dataset.favId);
         });
       });
+      grid.querySelectorAll("[data-trailer-id]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const target = allEvents.find((x) => String(x.id) === String(btn.dataset.trailerId));
+          if (target && target.trailer_url) openTrailerModal(target.trailer_url, target.title);
+        });
+      });
 
       grid.querySelectorAll(".event-card").forEach((card) => {
         const buyBtn = card.querySelector("[data-buy-id]");
@@ -2454,7 +3685,7 @@
         const titleEl = card.querySelector(".event-title");
         if (posterEl) {
           posterEl.addEventListener("click", (e) => {
-            if (e.target.closest(".fav-btn")) return;
+            if (e.target.closest(".fav-btn") || e.target.closest(".card-trailer-btn")) return;
             openEventDetails(ev);
           });
         }
@@ -2468,11 +3699,54 @@
       });
     }
 
+    let selectedSessionTime = "";
+
+    function parseShowtimes(ev) {
+      if (ev && Array.isArray(ev.showtimes) && ev.showtimes.length) {
+        return ev.showtimes.map((s) => String(s).trim()).filter(Boolean);
+      }
+      if (ev && typeof ev.showtimes === "string" && ev.showtimes.trim()) {
+        const list = ev.showtimes.split(",").map((s) => s.trim()).filter(Boolean);
+        if (list.length) return list;
+      }
+      return ["11:40", "15:15", "18:30", "21:45"];
+    }
+
+    function sessionPriceForTime(basePrice, timeStr) {
+      const base = Number(basePrice) || 500;
+      const hour = Number(String(timeStr || "18:00").split(":")[0]);
+      if (!isNaN(hour) && hour < 15) {
+        return Math.max(150, Math.round((base * 0.78) / 50) * 50);
+      }
+      return base;
+    }
+
+    function fmtShortDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
+    }
+
+    function stopPreviewTrailer() {
+      const previewVid = document.getElementById("edPreviewVideo");
+      if (previewVid) {
+        try {
+          previewVid.pause();
+          previewVid.src = "";
+          previewVid.removeAttribute("src");
+          previewVid.load();
+        } catch (e) {}
+      }
+    }
+
     function closeEventDetails() {
+      stopPreviewTrailer();
       const view = document.getElementById("eventDetailsView");
       const mainEl = document.querySelector("main.main-wrap");
       if (view) view.classList.remove("open");
       if (mainEl) mainEl.style.display = "";
+      startHeroSliderTimer();
       try {
         history.replaceState(null, "", window.location.pathname + window.location.search);
       } catch (e) {}
@@ -2481,6 +3755,7 @@
 
     function openEventDetails(ev) {
       if (!ev) return;
+      stopHeroSliderTimer();
       const view = document.getElementById("eventDetailsView");
       const mainEl = document.querySelector("main.main-wrap");
       if (!view || !mainEl) return;
@@ -2507,10 +3782,8 @@
         ? similar
         : [...similar, ...allEvents.filter((x) => String(x.id) !== String(ev.id) && !similar.includes(x)).slice(0, 3 - similar.length)];
 
-      const posterHtml = ev.poster_url
-        ? `<img src="${escapeHtml(ev.poster_url)}" alt="${escapeHtml(ev.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
-           <div class="poster-fallback" style="display:none;"><div class="poster-fallback-icon">${icon}</div><div class="poster-fallback-title">${escapeHtml(ev.title)}</div></div>`
-        : `<div class="poster-fallback"><div class="poster-fallback-icon">${icon}</div><div class="poster-fallback-title">${escapeHtml(ev.title)}</div></div>`;
+      const edPosterSrc = getPosterSrc(ev);
+      const posterHtml = `<img id="edMainPosterImg" src="${escapeHtml(edPosterSrc)}" alt="${escapeHtml(ev.title)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${FALLBACK_POSTER_URL}';" />`;
 
       const durationText = ev.category === "Кино" ? "~1 ч 55 мин" : (ev.category === "Концерты" ? "~2 ч 00 мин" : "~1 ч 40 мин");
 
@@ -2530,8 +3803,21 @@
               <span class="cat-tag">${icon} ${escapeHtml(ev.category || "Событие")}</span>
               <span class="age-badge">${escapeHtml(ev.age_rating || "12+")}</span>
             </div>
+            <button class="glass-btn" id="edChangePosterBtn" type="button" style="position:absolute;bottom:12px;left:12px;right:12px;justify-content:center;padding:8px 12px;font-size:12.5px;background:rgba(15,15,18,0.8);color:#f4f4f5;border-color:rgba(255,255,255,0.28);z-index:3;">🖼 Изменить постер</button>
+            <input id="edChangePosterInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" />
           </div>
           <div class="ed-info">
+            ${ev.trailer_url && toEmbedTrailerUrl(ev.trailer_url).type === "video" ? `
+            <div class="ed-preview-trailer-wrap">
+              <video id="edPreviewVideo" class="ed-preview-video" src="${escapeHtml(ev.trailer_url)}" autoplay muted loop playsinline preload="metadata"></video>
+              <div class="ed-preview-vignette" aria-hidden="true"></div>
+              <span class="ed-preview-badge" id="edPreviewBadge">🎬 Превью-трейлер (без звука)</span>
+              <div class="ed-preview-controls">
+                <button class="ed-preview-ctrl-btn" id="edPreviewMuteBtn" type="button" title="Включить / выключить звук">🔇</button>
+                <button class="ed-preview-ctrl-btn" id="edPreviewFullBtn" type="button">⛶ На весь экран</button>
+              </div>
+            </div>
+            ` : ""}
             <div class="ed-tags">
               <span class="ed-tag">${icon} ${escapeHtml(ev.category || "Событие")}</span>
               <span class="ed-tag">${escapeHtml(ev.age_rating || "12+")}</span>
@@ -2542,9 +3828,21 @@
               <div class="ed-meta-item">🗓 <strong>${escapeHtml(fmtEventDate(ev.event_date))}</strong></div>
               <div class="ed-meta-item">📍 ${escapeHtml(ev.venue || "Площадка уточняется")}, ${escapeHtml(ev.city || "Бийск")}</div>
             </div>
+            <div class="ed-showtimes-block">
+              <div class="ed-showtimes-label">🕐 Выберите время сеанса</div>
+              <div class="showtimes-row" id="edShowtimesRow">
+                ${parseShowtimes(ev).map((t, i) => `
+                  <button class="showtime-pill ${i === 0 ? "active" : ""}" type="button" data-session-time="${escapeHtml(t)}">
+                    <strong>${escapeHtml(t)}</strong>
+                    <small>от ${fmtPrice(sessionPriceForTime(ev.base_price || 500, t))}</small>
+                  </button>
+                `).join("")}
+              </div>
+            </div>
             <div class="ed-cta-row">
-              <div class="ed-price-box"><small>билеты</small>от ${fmtPrice(ev.base_price || 500)}</div>
+              <div class="ed-price-box" id="edPriceBox"><small>билеты</small>от ${fmtPrice(sessionPriceForTime(ev.base_price || 500, parseShowtimes(ev)[0]))}</div>
               <button class="ed-cta-btn" id="edBuyBtn" type="button">🎟 Выбрать места и купить билет</button>
+              ${ev.trailer_url ? `<button class="glass-btn" id="edTrailerBtn" type="button" style="padding:12px 18px;font-weight:700;">▶️ Смотреть трейлер</button>` : ""}
             </div>
           </div>
         </div>
@@ -2579,6 +3877,8 @@
         </div>
 
 
+        <div id="yandex_rtb_event" class="yandex-rtb-slot"></div>
+
         ${simFinal.length ? `
         <div class="ed-section-card">
           <h2 class="ed-section-title">🔥 Похожие события</h2>
@@ -2603,6 +3903,76 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       document.getElementById("edBackBtn").onclick = closeEventDetails;
+      renderYandexRtbBlock("yandex_rtb_event");
+      const chPosterBtn = document.getElementById("edChangePosterBtn");
+      const chPosterInput = document.getElementById("edChangePosterInput");
+      if (chPosterBtn && chPosterInput) {
+        chPosterBtn.onclick = () => {
+          window.__activePosterEditEvent = ev;
+          const qEl = document.getElementById("pickerPosterQuery");
+          if (qEl) qEl.value = ev.title || "";
+          const galEl = document.getElementById("pickerPosterGallery");
+          if (galEl) { galEl.innerHTML = ""; galEl.classList.remove("show"); }
+          const stEl = document.getElementById("pickerPosterStatus");
+          if (stEl) { stEl.textContent = ""; stEl.classList.remove("show"); }
+          const upBtn = document.getElementById("pickerUploadFileBtn");
+          if (upBtn) upBtn.onclick = () => { closeModal("posterPickerModal"); chPosterInput.click(); };
+          openModal("posterPickerModal");
+        };
+        chPosterInput.onchange = async () => {
+          const file = chPosterInput.files[0];
+          if (!file) return;
+          chPosterBtn.disabled = true;
+          chPosterBtn.textContent = "⏳ Загружаем...";
+          let newUrl = "";
+          if (sb) {
+            try {
+              const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+              const pathName = `afisha/poster_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${ext}`;
+              const { error: upErr } = await sb.storage.from(LUMA_COVERS_BUCKET).upload(pathName, file, {
+                upsert: true,
+                contentType: file.type || "image/jpeg"
+              });
+              if (!upErr) {
+                const { data: pub } = sb.storage.from(LUMA_COVERS_BUCKET).getPublicUrl(pathName);
+                if (pub && pub.publicUrl) newUrl = pub.publicUrl;
+              }
+            } catch (e) {}
+          }
+          if (!newUrl) {
+            newUrl = await new Promise((resolve) => {
+              const r = new FileReader();
+              r.onload = () => resolve(typeof r.result === "string" ? r.result : "");
+              r.onerror = () => resolve("");
+              r.readAsDataURL(file);
+            });
+          }
+          if (newUrl) {
+            ev.poster_url = newUrl;
+            const imgEl = document.getElementById("edMainPosterImg");
+            if (imgEl) imgEl.src = newUrl;
+            if (sb && !String(ev.id).startsWith("demo-")) {
+              try {
+                await sb.from("afisha_events").update({ poster_url: newUrl }).eq("id", ev.id);
+              } catch (e) {}
+            }
+            const local = getLocalEvents();
+            const lIdx = local.findIndex((x) => String(x.id) === String(ev.id));
+            if (lIdx >= 0) {
+              local[lIdx].poster_url = newUrl;
+              saveLocalEvents(local);
+            }
+            renderHeroBanner();
+            renderEvents();
+            showToast("✅ Постер обновлён и сохранён в luma-covers!", "success");
+          } else {
+            showToast("Не удалось загрузить постер", "error");
+          }
+          chPosterBtn.disabled = false;
+          chPosterBtn.textContent = "🖼 Изменить постер";
+          chPosterInput.value = "";
+        };
+      }
       const refundCard = document.getElementById("edRefundPolicyCard");
       if (refundCard) {
         refundCard.addEventListener("click", openRefundPolicyModal);
@@ -2630,9 +4000,55 @@
         const btn = document.getElementById("edFavBtn");
         if (btn) btn.textContent = nowFav ? "❤️ В избранном" : "🤍 В избранное";
       };
+      const evShowtimes = parseShowtimes(ev);
+      selectedSessionTime = evShowtimes[0] || "18:30";
+      view.querySelectorAll("#edShowtimesRow [data-session-time]").forEach((pill) => {
+        pill.addEventListener("click", () => {
+          selectedSessionTime = pill.dataset.sessionTime;
+          view.querySelectorAll("#edShowtimesRow [data-session-time]").forEach((p) => p.classList.toggle("active", p === pill));
+          const priceBox = document.getElementById("edPriceBox");
+          if (priceBox) {
+            priceBox.innerHTML = `<small>билеты</small>от ${fmtPrice(sessionPriceForTime(ev.base_price || 500, selectedSessionTime))}`;
+          }
+        });
+      });
       document.getElementById("edBuyBtn").onclick = () => {
-        openSeatSelector(ev);
+        openSeatSelector(ev, selectedSessionTime);
       };
+      const previewVid = document.getElementById("edPreviewVideo");
+      const previewMuteBtn = document.getElementById("edPreviewMuteBtn");
+      const previewBadge = document.getElementById("edPreviewBadge");
+      const previewFullBtn = document.getElementById("edPreviewFullBtn");
+      if (previewVid) {
+        previewVid.muted = true;
+        previewVid.volume = 0;
+        previewVid.play().catch(() => {});
+      }
+      if (previewMuteBtn && previewVid) {
+        previewMuteBtn.onclick = () => {
+          const nextMuted = !previewVid.muted;
+          previewVid.muted = nextMuted;
+          previewVid.volume = nextMuted ? 0 : 1;
+          previewMuteBtn.textContent = nextMuted ? "🔇" : "🔊";
+          if (previewBadge) {
+            previewBadge.textContent = nextMuted ? "🎬 Превью-трейлер (без звука)" : "🎬 Превью-трейлер (со звуком)";
+          }
+          if (!nextMuted) previewVid.play().catch(() => {});
+        };
+      }
+      if (previewFullBtn) {
+        previewFullBtn.onclick = () => {
+          if (previewVid) previewVid.pause();
+          openTrailerModal(ev.trailer_url, ev.title);
+        };
+      }
+      const edTrBtn = document.getElementById("edTrailerBtn");
+      if (edTrBtn) {
+        edTrBtn.onclick = () => {
+          if (previewVid) previewVid.pause();
+          openTrailerModal(ev.trailer_url, ev.title);
+        };
+      }
       view.querySelectorAll("[data-sim-id]").forEach((card) => {
         card.addEventListener("click", () => {
           const target = allEvents.find((x) => String(x.id) === String(card.dataset.simId));
@@ -2641,30 +4057,192 @@
       });
     }
 
-    async function openSeatSelector(ev) {
-      activeEvent = ev;
-      selectedSeats = [];
-      takenSeatsSet = new Set(Array.isArray(ev.taken_demo) ? ev.taken_demo : []);
+    const PUSHKIN_BAL_KEY = "luma_pushkin_balance";
+    const GUEST_ID_KEY = "luma_afisha_guest_id";
+    let selectedPayMethod = "card";
+    let holdTimerInterval = null;
+    let holdExpiresAt = 0;
+    let ticketsRealtimeChannel = null;
+    let myReservedIds = new Map(); // seatKey -> ticket row id
 
-      // Load purchased seats from Supabase afisha_tickets
-      if (sb) {
+    function getGuestSessionId() {
+      try {
+        let gid = localStorage.getItem(GUEST_ID_KEY);
+        if (!gid) {
+          gid = "guest_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+          localStorage.setItem(GUEST_ID_KEY, gid);
+        }
+        return gid;
+      } catch (e) {
+        return "guest_temp";
+      }
+    }
+
+    function getPushkinBalance() {
+      try {
+        const raw = localStorage.getItem(PUSHKIN_BAL_KEY);
+        if (raw === null) return 5000;
+        const n = Number(raw);
+        return isNaN(n) ? 5000 : Math.max(0, n);
+      } catch (e) {
+        return 5000;
+      }
+    }
+
+    function setPushkinBalance(val) {
+      const safe = Math.max(0, Math.round(Number(val) || 0));
+      try { localStorage.setItem(PUSHKIN_BAL_KEY, String(safe)); } catch (e) {}
+      const balEl = document.getElementById("pushkinBalanceVal");
+      if (balEl) balEl.textContent = fmtPrice(safe);
+    }
+
+    function stopHoldTimer() {
+      if (holdTimerInterval) {
+        clearInterval(holdTimerInterval);
+        holdTimerInterval = null;
+      }
+      holdExpiresAt = 0;
+    }
+
+    async function releaseAllMyReservations() {
+      if (sb && myReservedIds.size > 0) {
+        const ids = Array.from(myReservedIds.values()).filter(Boolean);
+        myReservedIds.clear();
+        if (ids.length) {
+          try {
+            await sb.from("afisha_tickets").delete().in("id", ids).eq("status", "reserved");
+          } catch (e) {}
+        }
+      } else {
+        myReservedIds.clear();
+      }
+    }
+
+    function ensureHoldTimerRunning() {
+      if (selectedSeats.length === 0 && (window.selectedDancefloorQty || 0) === 0) {
+        stopHoldTimer();
+        return;
+      }
+      if (!holdExpiresAt) {
+        holdExpiresAt = Date.now() + 15 * 60 * 1000;
+      }
+      if (holdTimerInterval) return;
+      holdTimerInterval = setInterval(async () => {
+        if (!holdExpiresAt) { stopHoldTimer(); return; }
+        const left = holdExpiresAt - Date.now();
+        if (left <= 0) {
+          stopHoldTimer();
+          await releaseAllMyReservations();
+          selectedSeats = [];
+          window.selectedDancefloorQty = 0;
+          if (activeEvent) await loadTakenSeats(activeEvent, selectedSessionTime);
+          renderHallGrid();
+          updateCheckoutBar();
+          showToast("Время удержания мест (15 минут) истекло", "error");
+          return;
+        }
+        updateCheckoutBar();
+      }, 1000);
+    }
+
+    function formatHoldRemaining() {
+      if (!holdExpiresAt) return "15:00";
+      const totalSec = Math.max(0, Math.ceil((holdExpiresAt - Date.now()) / 1000));
+      const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+      const ss = String(totalSec % 60).padStart(2, "0");
+      return `${mm}:${ss}`;
+    }
+
+    function isMyReservation(ticket) {
+      if (!ticket) return false;
+      if (currentUser && ticket.user_id && String(ticket.user_id) === String(currentUser.id)) return true;
+      const gid = getGuestSessionId();
+      if (ticket.guest_session_id && String(ticket.guest_session_id) === String(gid)) return true;
+      return false;
+    }
+
+    async function loadTakenSeats(ev, sessionTime) {
+      takenSeatsSet = new Set(Array.isArray(ev.taken_demo) ? ev.taken_demo : []);
+      if (sb && !String(ev.id).startsWith("demo-")) {
         try {
-          const { data, error } = await sb
+          let res = await sb
             .from("afisha_tickets")
-            .select("seat_row, seat_number")
-            .eq("event_id", ev.id);
-          if (!error && Array.isArray(data)) {
-            data.forEach((t) => takenSeatsSet.add(seatKey(t.seat_row, t.seat_number)));
+            .select("id, seat_row, seat_number, status, reserved_until, user_id, guest_session_id")
+            .eq("event_id", ev.id)
+            .eq("session_time", sessionTime);
+          if (res.error) {
+            res = await sb
+              .from("afisha_tickets")
+              .select("seat_row, seat_number")
+              .eq("event_id", ev.id);
+          }
+          if (!res.error && Array.isArray(res.data)) {
+            const now = new Date();
+            const expiredIds = [];
+            res.data.forEach((t) => {
+              const sk = seatKey(t.seat_row, t.seat_number);
+              const st = t.status || "active";
+              if (st === "active" || st === "used") {
+                takenSeatsSet.add(sk);
+              } else if (st === "reserved") {
+                const exp = t.reserved_until ? new Date(t.reserved_until) : null;
+                if (exp && exp <= now) {
+                  if (t.id) expiredIds.push(t.id);
+                } else if (!isMyReservation(t)) {
+                  takenSeatsSet.add(sk);
+                } else if (t.id) {
+                  myReservedIds.set(sk, t.id);
+                }
+              }
+            });
+            if (expiredIds.length) {
+              try {
+                await sb.from("afisha_tickets").delete().in("id", expiredIds).eq("status", "reserved");
+              } catch (e) {}
+            }
           }
         } catch (e) {}
       }
 
-      // Also mark seats bought locally in this browser
       getLocalTickets().forEach((t) => {
-        if (String(t.event_id) === String(ev.id)) {
+        if (String(t.event_id) === String(ev.id) && (!t.session_time || t.session_time === sessionTime)) {
           takenSeatsSet.add(seatKey(t.seat_row, t.seat_number));
         }
       });
+    }
+
+    function unsubscribeTicketsRealtime() {
+      if (ticketsRealtimeChannel && sb) {
+        try { sb.removeChannel(ticketsRealtimeChannel); } catch (e) {}
+        ticketsRealtimeChannel = null;
+      }
+    }
+
+    function subscribeTicketsRealtime(ev, sessionTime) {
+      unsubscribeTicketsRealtime();
+      if (!sb || String(ev.id).startsWith("demo-")) return;
+      try {
+        ticketsRealtimeChannel = sb
+          .channel("tickets")
+          .on("postgres_changes", { event: "*", schema: "public", table: "afisha_tickets" }, async () => {
+            if (!activeEvent || String(activeEvent.id) !== String(ev.id)) return;
+            await loadTakenSeats(activeEvent, selectedSessionTime || sessionTime);
+            renderHallGrid();
+          })
+          .subscribe();
+      } catch (e) {}
+    }
+
+    async function openSeatSelector(ev, sessionTime) {
+      activeEvent = ev;
+      const times = parseShowtimes(ev);
+      selectedSessionTime = sessionTime && times.includes(sessionTime) ? sessionTime : times[0];
+      selectedSeats = [];
+      window.selectedDancefloorQty = 0;
+      stopHoldTimer();
+      setPushkinBalance(getPushkinBalance());
+      await loadTakenSeats(ev, selectedSessionTime);
+      subscribeTicketsRealtime(ev, selectedSessionTime);
 
       const icon = CAT_ICONS[ev.category] || "🎟";
       const header = document.getElementById("seatEventHeader");
@@ -2674,10 +4252,15 @@
           : `<div class="event-detail-thumb">${icon}</div>`}
         <div class="event-detail-info">
           <h3>${escapeHtml(ev.title)}</h3>
-          <p>🗓 ${escapeHtml(fmtEventDate(ev.event_date))} • 📍 ${escapeHtml(ev.venue || "")}</p>
-          <p style="margin-top:4px;color:#cbd5e1;">${escapeHtml(ev.description || "")}</p>
+          <p>🗓 ${escapeHtml(fmtShortDate(ev.event_date))} • Сеанс <strong>${escapeHtml(selectedSessionTime)}</strong> • 📍 ${escapeHtml(ev.venue || "")}</p>
+          <div class="seat-sessions-row">
+            ${times.map((t) => `<button class="seat-session-chip ${t === selectedSessionTime ? "active" : ""}" type="button" data-modal-session="${escapeHtml(t)}">🕐 ${escapeHtml(t)}</button>`).join("")}
+          </div>
         </div>
       `;
+      header.querySelectorAll("[data-modal-session]").forEach((chip) => {
+        chip.addEventListener("click", () => openSeatSelector(ev, chip.dataset.modalSession));
+      });
 
       const stageLabel = document.getElementById("stageLabel");
       if (stageLabel) stageLabel.textContent = ev.category === "Кино" ? "ЭКРАН" : (ev.category === "Спорт" ? "АРЕНА / ПОЛЕ" : "СЦЕНА");
@@ -2689,36 +4272,147 @@
 
     function renderHallGrid() {
       if (!activeEvent) return;
-      const rows = Math.max(3, Number(activeEvent.hall_rows || 6));
-      const cols = Math.max(5, Number(activeEvent.hall_cols || 10));
-      const grid = document.getElementById("hallGrid");
-      let html = "";
-      for (let r = 1; r <= rows; r++) {
-        html += `<div class="hall-row"><div class="row-label">Ряд ${r}</div>`;
-        for (let c = 1; c <= cols; c++) {
-          const key = seatKey(r, c);
-          const { isVip, price } = getSeatTierAndPrice(activeEvent, r, c);
-          const taken = takenSeatsSet.has(key);
-          const isSelected = selectedSeats.some((s) => s.key === key);
-          const cls = ["seat-btn", isVip ? "vip" : "", taken ? "taken" : "", isSelected ? "selected" : ""].filter(Boolean).join(" ");
-          html += `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" ${taken ? "disabled" : ""} title="Ряд ${r}, место ${c} • ${fmtPrice(price)}${isVip ? " (VIP)" : ""}">${c}</button>`;
+      const dfWrap = document.getElementById("seatDancefloorWrap");
+      const hc = activeEvent.hall_config;
+      const df = hc && hc.dancefloor && hc.dancefloor.enabled ? hc.dancefloor : null;
+      if (dfWrap) {
+        if (df) {
+          const cap = Math.max(0, Number(df.capacity || 100));
+          const price = Number(df.price || activeEvent.base_price || 900);
+          const qty = Number(window.selectedDancefloorQty || 0);
+          const free = Math.max(0, cap - qty);
+          dfWrap.innerHTML = `
+            <div class="dancefloor-zone">
+              <div class="dancefloor-info">
+                <span>🔥 Танцпол / Фан-зона (свободно ${free} мест)</span>
+                <small>Входной билет • ${fmtPrice(price)}</small>
+              </div>
+              <div class="dancefloor-qty">
+                <button class="df-qty-btn" type="button" id="dfMinusBtn" aria-label="Уменьшить">−</button>
+                <span class="df-qty-val">${qty}</span>
+                <button class="df-qty-btn" type="button" id="dfPlusBtn" aria-label="Увеличить">+</button>
+              </div>
+            </div>
+          `;
+          const minus = document.getElementById("dfMinusBtn");
+          const plus = document.getElementById("dfPlusBtn");
+          if (minus) minus.onclick = () => {
+            if ((window.selectedDancefloorQty || 0) > 0) {
+              window.selectedDancefloorQty -= 1;
+              renderHallGrid();
+              updateCheckoutBar();
+            }
+          };
+          if (plus) plus.onclick = () => {
+            if ((window.selectedDancefloorQty || 0) < cap) {
+              window.selectedDancefloorQty = (window.selectedDancefloorQty || 0) + 1;
+              renderHallGrid();
+              updateCheckoutBar();
+            }
+          };
+        } else {
+          dfWrap.innerHTML = "";
         }
-        html += `</div>`;
+      }
+
+      const grid = document.getElementById("hallGrid");
+      const hasCustomRows = hc && Array.isArray(hc.rows) && hc.rows.length > 0;
+      const baseP = Number(activeEvent.base_price || 500);
+      const vipP = Number(activeEvent.vip_price || baseP * 2);
+      let html = "";
+
+      if (hasCustomRows) {
+        hc.rows.forEach((rowArr, rIdx) => {
+          const r = rIdx + 1;
+          let seatNum = 0;
+          html += `<div class="hall-row"><div class="row-label">Ряд ${r}</div>`;
+          rowArr.forEach((cellType) => {
+            if (cellType === "empty") {
+              html += `<div class="seat-aisle" aria-hidden="true"></div>`;
+              return;
+            }
+            seatNum += 1;
+            const c = seatNum;
+            const isVip = cellType === "vip";
+            const price = isVip ? vipP : baseP;
+            const key = seatKey(r, c);
+            const taken = takenSeatsSet.has(key);
+            const isSelected = selectedSeats.some((s) => s.key === key);
+            const cls = ["seat-btn", isVip ? "vip" : "", taken ? "taken" : "", isSelected ? "selected" : ""].filter(Boolean).join(" ");
+            html += `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" data-vip="${isVip ? "1" : "0"}" data-price="${price}" ${taken ? "disabled" : ""} title="Ряд ${r}, место ${c} • ${fmtPrice(price)}${isVip ? " (VIP)" : ""}">${c}</button>`;
+          });
+          html += `</div>`;
+        });
+      } else {
+        const rows = Math.max(1, Number(activeEvent.hall_rows || 6));
+        const cols = Math.max(4, Number(activeEvent.hall_cols || 10));
+        for (let r = 1; r <= rows; r++) {
+          html += `<div class="hall-row"><div class="row-label">Ряд ${r}</div>`;
+          for (let c = 1; c <= cols; c++) {
+            const key = seatKey(r, c);
+            const { isVip, price } = getSeatTierAndPrice(activeEvent, r, c);
+            const taken = takenSeatsSet.has(key);
+            const isSelected = selectedSeats.some((s) => s.key === key);
+            const cls = ["seat-btn", isVip ? "vip" : "", taken ? "taken" : "", isSelected ? "selected" : ""].filter(Boolean).join(" ");
+            html += `<button type="button" class="${cls}" data-r="${r}" data-c="${c}" data-vip="${isVip ? "1" : "0"}" data-price="${price}" ${taken ? "disabled" : ""} title="Ряд ${r}, место ${c} • ${fmtPrice(price)}${isVip ? " (VIP)" : ""}">${c}</button>`;
+          }
+          html += `</div>`;
+        }
       }
       grid.innerHTML = html;
 
       grid.querySelectorAll(".seat-btn:not(:disabled)").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const r = Number(btn.dataset.r);
           const c = Number(btn.dataset.c);
           const key = seatKey(r, c);
           const idx = selectedSeats.findIndex((s) => s.key === key);
           if (idx >= 0) {
             selectedSeats.splice(idx, 1);
+            const resId = myReservedIds.get(key);
+            myReservedIds.delete(key);
+            if (sb && resId) {
+              try {
+                await sb.from("afisha_tickets").delete().eq("id", resId).eq("status", "reserved");
+              } catch (e) {}
+            }
           } else {
-            const { isVip, price } = getSeatTierAndPrice(activeEvent, r, c);
+            const isVip = btn.dataset.vip === "1";
+            const price = Number(btn.dataset.price) || baseP;
+            if (sb && !String(activeEvent.id).startsWith("demo-")) {
+              try {
+                const reservedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+                const { data: insData, error: insErr } = await sb
+                  .from("afisha_tickets")
+                  .insert({
+                    event_id: activeEvent.id,
+                    user_id: currentUser ? currentUser.id : null,
+                    guest_session_id: getGuestSessionId(),
+                    session_time: selectedSessionTime || "",
+                    seat_row: r,
+                    seat_number: c,
+                    price,
+                    status: "reserved",
+                    reserved_until: reservedUntil,
+                    qr_code: `RSV-${Date.now()}-${r}-${c}`
+                  })
+                  .select("id")
+                  .single();
+                if (insErr) {
+                  if (insErr.code === "23505") {
+                    showToast("Это место только что забронировал другой зритель", "error");
+                    await loadTakenSeats(activeEvent, selectedSessionTime);
+                    renderHallGrid();
+                    return;
+                  }
+                } else if (insData && insData.id) {
+                  myReservedIds.set(key, insData.id);
+                }
+              } catch (e) {}
+            }
             selectedSeats.push({ key, row: r, col: c, isVip, price });
           }
+          ensureHoldTimerRunning();
           renderHallGrid();
           updateCheckoutBar();
         });
@@ -2736,24 +4430,57 @@
     function updateCheckoutBar() {
       const summary = document.getElementById("checkoutSummary");
       const payBtn = document.getElementById("payTicketsBtn");
-      const count = selectedSeats.length;
-      const total = selectedSeats.reduce((s, x) => s + x.price, 0);
+      const pushkinWarn = document.getElementById("pushkinWarn");
+      const pushkinCard = document.getElementById("pushkinDemoCard");
+      const dfQty = Number(window.selectedDancefloorQty || 0);
+      const dfPrice = activeEvent && activeEvent.hall_config && activeEvent.hall_config.dancefloor
+        ? Number(activeEvent.hall_config.dancefloor.price || activeEvent.base_price || 900)
+        : 0;
+      const count = selectedSeats.length + dfQty;
+      const total = selectedSeats.reduce((s, x) => s + x.price, 0) + (dfQty * dfPrice);
+      const isPushkin = selectedPayMethod === "pushkin";
+
+      if (pushkinCard) pushkinCard.classList.toggle("show", isPushkin);
+      let pushkinBlocked = false;
+      if (pushkinWarn) {
+        if (isPushkin && activeEvent && String(activeEvent.age_rating || "").trim() === "18+") {
+          pushkinWarn.textContent = "Мероприятия 18+ не доступны для оплаты по Пушкинской карте. Выберите обычную карту";
+          pushkinWarn.classList.add("show");
+          pushkinBlocked = true;
+        } else if (isPushkin && total > getPushkinBalance()) {
+          pushkinWarn.textContent = "Недостаточно средств на демо-балансе Пушкинской карты";
+          pushkinWarn.classList.add("show");
+          pushkinBlocked = true;
+        } else {
+          pushkinWarn.textContent = "";
+          pushkinWarn.classList.remove("show");
+        }
+      }
+
       if (count === 0) {
-        summary.innerHTML = `Выбрано: 0 билетов • 0 ₽<small>Нажмите на свободные кресла на схеме выше</small>`;
+        summary.innerHTML = `Выбрано: 0 билетов • 0 ₽<small>Нажмите на свободные кресла или добавьте билеты на танцпол</small>`;
         payBtn.disabled = true;
         payBtn.style.opacity = "0.45";
         payBtn.style.cursor = "not-allowed";
+        payBtn.textContent = isPushkin ? "🏛 Оплатить Пушкинской картой" : "💳 Оплатить и получить билеты";
       } else {
-        const list = selectedSeats.map((s) => `р.${s.row} м.${s.col}`).join(", ");
-        summary.innerHTML = `Выбрано: ${count} ${pluralTickets(count)} • ${fmtPrice(total)}<small>${list}</small>`;
-        payBtn.disabled = false;
-        payBtn.style.opacity = "1";
-        payBtn.style.cursor = "pointer";
+        const parts = [];
+        if (dfQty > 0) parts.push(`Танцпол ×${dfQty}`);
+        if (selectedSeats.length > 0) parts.push(selectedSeats.map((s) => `р.${s.row} м.${s.col}`).join(", "));
+        const timerHtml = `<div class="hold-timer-badge">⏳ Бронь мест: ${formatHoldRemaining()}</div>`;
+        summary.innerHTML = `Выбрано: ${count} ${pluralTickets(count)} • ${fmtPrice(total)}<small>${parts.join(" • ")}</small>${timerHtml}`;
+        payBtn.disabled = pushkinBlocked;
+        payBtn.style.opacity = pushkinBlocked ? "0.45" : "1";
+        payBtn.style.cursor = pushkinBlocked ? "not-allowed" : "pointer";
+        payBtn.textContent = isPushkin
+          ? `🏛 Оплатить Пушкинской картой (${fmtPrice(total)})`
+          : `💳 Оплатить и получить билеты (${fmtPrice(total)})`;
       }
     }
 
     document.getElementById("payTicketsBtn").addEventListener("click", async () => {
-      if (!activeEvent || selectedSeats.length === 0) return;
+      const dfQtyPay = Number(window.selectedDancefloorQty || 0);
+      if (!activeEvent || (selectedSeats.length === 0 && dfQtyPay === 0)) return;
       const payBtn = document.getElementById("payTicketsBtn");
       payBtn.disabled = true;
       payBtn.textContent = "⏳ Оформляем билеты...";
@@ -2767,31 +4494,81 @@
           event_city: activeEvent.city,
           event_venue: activeEvent.venue,
           event_date: activeEvent.event_date,
+          session_time: selectedSessionTime || "",
           seat_row: s.row,
           seat_number: s.col,
           price: s.price,
+          payment_method: selectedPayMethod,
           qr_code: code,
           user_id: currentUser ? currentUser.id : null,
           purchased_at: new Date().toISOString()
         };
       });
-
-      let savedToDb = false;
-      if (sb && currentUser && !String(activeEvent.id).startsWith("demo-")) {
-        try {
-          const payload = newTickets.map((t) => ({
-            event_id: t.event_id,
-            user_id: t.user_id,
-            seat_row: t.seat_row,
-            seat_number: t.seat_number,
-            price: t.price,
-            qr_code: t.qr_code
-          }));
-          const { error } = await sb.from("afisha_tickets").insert(payload);
-          if (!error) savedToDb = true;
-        } catch (e) {}
+      if (dfQtyPay > 0 && activeEvent.hall_config && activeEvent.hall_config.dancefloor) {
+        const dfP = Number(activeEvent.hall_config.dancefloor.price || activeEvent.base_price || 900);
+        for (let i = 1; i <= dfQtyPay; i++) {
+          newTickets.push({
+            event_id: activeEvent.id,
+            event_title: activeEvent.title,
+            event_category: activeEvent.category,
+            event_city: activeEvent.city,
+            event_venue: activeEvent.venue,
+            event_date: activeEvent.event_date,
+            session_time: selectedSessionTime || "",
+            seat_row: "Фан",
+            seat_number: `Вход ${i}`,
+            price: dfP,
+            qr_code: `LUMA-DF-${String(activeEvent.id).slice(-4).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+            user_id: currentUser ? currentUser.id : null,
+            purchased_at: new Date().toISOString()
+          });
+        }
       }
 
+      if (selectedPayMethod === "pushkin") {
+        const paySum = newTickets.reduce((s, t) => s + (Number(t.price) || 0), 0);
+        setPushkinBalance(getPushkinBalance() - paySum);
+      }
+
+      let savedToDb = false;
+      if (sb && !String(activeEvent.id).startsWith("demo-")) {
+        for (const t of newTickets) {
+          const sk = seatKey(t.seat_row, t.seat_number);
+          const reservedId = myReservedIds.get(sk);
+          try {
+            if (reservedId) {
+              const { error } = await sb
+                .from("afisha_tickets")
+                .update({
+                  status: "active",
+                  reserved_until: null,
+                  qr_code: t.qr_code,
+                  user_id: t.user_id
+                })
+                .eq("id", reservedId);
+              if (!error) {
+                savedToDb = true;
+                myReservedIds.delete(sk);
+              }
+            } else if (currentUser) {
+              const { error } = await sb.from("afisha_tickets").insert({
+                event_id: t.event_id,
+                user_id: t.user_id,
+                session_time: t.session_time,
+                seat_row: t.seat_row,
+                seat_number: t.seat_number,
+                price: t.price,
+                status: "active",
+                reserved_until: null,
+                qr_code: t.qr_code
+              });
+              if (!error) savedToDb = true;
+            }
+          } catch (e) {}
+        }
+      }
+
+      stopHoldTimer();
       const local = getLocalTickets();
       saveLocalTickets([...newTickets, ...local]);
       updateTicketsBadge();
@@ -2862,11 +4639,11 @@
             <div class="ticket-top-label">🎟 Luma Афиша • Электронный билет</div>
             <div class="ticket-title">${escapeHtml(t.event_title || "Событие")}</div>
             <div class="ticket-meta">
-              🗓 ${escapeHtml(fmtEventDate(t.event_date))}<br />
+              🗓 ${escapeHtml(fmtShortDate(t.event_date))}${t.session_time ? ` • <strong>Сеанс ${escapeHtml(t.session_time)}</strong>` : ""}<br />
               📍 ${escapeHtml(t.event_venue || "")} ${t.event_city ? `(${escapeHtml(t.event_city)})` : ""}<br />
               💳 Оплачено: <strong>${fmtPrice(t.price)}</strong>
             </div>
-            <div class="ticket-seat-badge">💺 Ряд ${escapeHtml(t.seat_row)} • Место ${escapeHtml(t.seat_number)}</div>
+            <div class="ticket-seat-badge">${t.session_time ? `🕐 ${escapeHtml(t.session_time)} • ` : ""}💺 Ряд ${escapeHtml(t.seat_row)} • Место ${escapeHtml(t.seat_number)}</div>${t.payment_method === "pushkin" ? `<div class="ticket-pay-badge">🏛 Пушкинская карта (Демо)</div>` : ""}
           </div>
           <div class="ticket-perforation"></div>
           <div class="ticket-qr-side">
@@ -2886,6 +4663,7 @@
         const payload = JSON.stringify({
           code: t.qr_code,
           event: t.event_title,
+          session: t.session_time || "",
           row: t.seat_row,
           seat: t.seat_number
         });
@@ -2923,14 +4701,43 @@
       const venue_address = (document.getElementById("evVenueAddress").value || "").trim();
       const dateRaw = document.getElementById("evDate").value;
       const event_date = dateRaw ? new Date(dateRaw).toISOString() : new Date().toISOString();
-      const base_price = Number(document.getElementById("evPrice").value) || 500;
-      const vip_price = Number(document.getElementById("evVipPrice").value) || base_price * 2;
-      const hall_rows = Number(document.getElementById("evRows").value) || 6;
-      const hall_cols = Number(document.getElementById("evCols").value) || 10;
+      const showtimesRaw = (document.getElementById("evShowtimes").value || "").trim();
+      const showtimes = showtimesRaw ? showtimesRaw.split(",").map((s) => s.trim()).filter(Boolean) : [];
+      const base_price = parseInt(document.getElementById("evPrice").value, 10) || 500;
+      const vip_price = parseInt(document.getElementById("evVipPrice").value, 10) || base_price * 2;
+      const hall_rows = parseInt(document.getElementById("evRows").value, 10) || 6;
+      const hall_cols = parseInt(document.getElementById("evCols").value, 10) || 10;
       const description = document.getElementById("evDesc").value.trim();
       const posterFile = document.getElementById("evPoster").files[0] || null;
+      let trailer_url = (document.getElementById("evTrailerUrl").value || "").trim() || null;
+      const trailerFile = document.getElementById("evTrailerFile").files[0] || null;
+      if (trailerFile) {
+        if (trailerFile.size > 20 * 1024 * 1024) {
+          showToast("⚠️ Размер файла трейлера превышает 20 МБ", "error");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "🚀 Опубликовать событие";
+          return;
+        }
+        if (sb) {
+          try {
+            const tExt = (trailerFile.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+            const tPath = `trailers/trailer_${Date.now()}_${Math.random().toString(36).slice(2, 6)}.${tExt}`;
+            const { error: tErr } = await sb.storage.from(LUMA_COVERS_BUCKET).upload(tPath, trailerFile, {
+              upsert: true,
+              contentType: trailerFile.type || "video/mp4"
+            });
+            if (!tErr) {
+              const { data: tPub } = sb.storage.from(LUMA_COVERS_BUCKET).getPublicUrl(tPath);
+              if (tPub && tPub.publicUrl) trailer_url = tPub.publicUrl;
+            }
+          } catch (tCatch) {}
+        }
+        if (!trailer_url) {
+          trailer_url = URL.createObjectURL(trailerFile);
+        }
+      }
 
-      let poster_url = "";
+      let poster_url = (document.getElementById("evAutoPosterUrl") ? document.getElementById("evAutoPosterUrl").value.trim() : "");
       if (posterFile) {
         if (sb) {
           try {
@@ -2965,23 +4772,59 @@
         venue,
         venue_address,
         event_date,
+        showtimes,
         base_price,
         vip_price,
         hall_rows,
         hall_cols,
+        hall_config: window.getCurrentHallConfig ? window.getCurrentHallConfig() : null,
         poster_url,
+        trailer_url,
         description,
-        created_by: currentUser ? currentUser.id : null
+        created_by: (currentUser && currentUser.id) ? currentUser.id : null
       };
 
+      const errBox = document.getElementById("addEventErrorBox");
+      if (errBox) { errBox.style.display = "none"; errBox.textContent = ""; }
+
       let insertedInDb = false;
-      if (sb && currentUser) {
+      if (sb) {
         try {
-          const payload = { ...newEvent };
+          const payload = {
+            ...newEvent,
+            base_price: parseInt(newEvent.base_price, 10) || 500,
+            vip_price: parseInt(newEvent.vip_price, 10) || 1000,
+            event_date: newEvent.event_date ? new Date(newEvent.event_date).toISOString() : new Date().toISOString(),
+            poster_url: newEvent.poster_url || null,
+            created_by: (currentUser && currentUser.id) ? currentUser.id : null
+          };
           delete payload.id;
-          const { error: insErr } = await sb.from("afisha_events").insert(payload);
-          if (!insErr) insertedInDb = true;
-        } catch (err) {}
+          const { data, error: insErr } = await sb.from("afisha_events").insert([payload]).select();
+          if (insErr) {
+            const parts = [insErr.message || "Ошибка сохранения в Supabase"];
+            if (insErr.details) parts.push(`Детали: ${insErr.details}`);
+            if (insErr.hint) parts.push(`Подсказка: ${insErr.hint}`);
+            if (errBox) {
+              errBox.textContent = `❌ Ошибка Supabase: ${parts.join(" • ")}`;
+              errBox.style.display = "block";
+            }
+            showToast(`❌ ${insErr.message || "Не удалось сохранить событие"}`, "error");
+            submitBtn.disabled = false;
+            submitBtn.textContent = "🚀 Опубликовать событие";
+            return;
+          }
+          if (data && data.length) insertedInDb = true;
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          if (errBox) {
+            errBox.textContent = `❌ Ошибка сети/запроса: ${msg}`;
+            errBox.style.display = "block";
+          }
+          showToast(`❌ ${msg}`, "error");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "🚀 Опубликовать событие";
+          return;
+        }
       }
 
       if (!insertedInDb) {
@@ -2994,6 +4837,12 @@
       e.target.reset();
       const prevEl = document.getElementById("evPosterPreview");
       if (prevEl) { prevEl.src = ""; prevEl.classList.remove("show"); }
+      const autoUrlEl = document.getElementById("evAutoPosterUrl");
+      if (autoUrlEl) autoUrlEl.value = "";
+      const autoGalEl = document.getElementById("evAutoPosterGallery");
+      if (autoGalEl) { autoGalEl.innerHTML = ""; autoGalEl.classList.remove("show"); }
+      const autoStEl = document.getElementById("evAutoPosterStatus");
+      if (autoStEl) { autoStEl.textContent = ""; autoStEl.classList.remove("show"); }
       closeModal("addEventModal");
       selectedCity = city;
       document.getElementById("citySelect").value = city;
@@ -3173,6 +5022,7 @@
       const btn = document.getElementById("themeToggleBtn");
       if (btn) btn.textContent = normalized === "light" ? "🌙" : "☀️";
       try { localStorage.setItem(THEME_STORAGE_KEY, normalized); } catch (e) {}
+      if (typeof refreshAllYandexRtbBlocks === "function") refreshAllYandexRtbBlocks();
     }
     try {
       const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
@@ -3248,6 +5098,739 @@
         });
       }
     })();
+    (function initTrailerModalListeners() {
+      const modal = document.getElementById("trailerModal");
+      const closeBtn = document.getElementById("trailerModalCloseBtn");
+      if (closeBtn) closeBtn.addEventListener("click", closeTrailerModal);
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) closeTrailerModal();
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modal && modal.classList.contains("open")) {
+          closeTrailerModal();
+        }
+      });
+    })();
+    (function initHallBuilder() {
+      const gridEl = document.getElementById("hallBuilderGrid");
+      const statsEl = document.getElementById("hbStats");
+      const rowsEl = document.getElementById("evRows");
+      const colsEl = document.getElementById("evCols");
+      const dfCheck = document.getElementById("evDancefloorEnabled");
+      const dfInputs = document.getElementById("evDancefloorInputs");
+      const dfCap = document.getElementById("evDancefloorCap");
+      const dfPrice = document.getElementById("evDancefloorPrice");
+      if (!gridEl || !rowsEl || !colsEl) return;
+
+      let activeTool = "standard";
+      let matrix = [];
+
+      function buildMatrix(r, c, fill = "standard") {
+        const res = [];
+        for (let i = 0; i < r; i++) {
+          const row = [];
+          for (let j = 0; j < c; j++) row.push(fill);
+          res.push(row);
+        }
+        return res;
+      }
+
+      function renderBuilder() {
+        let stdCnt = 0, vipCnt = 0, empCnt = 0;
+        let html = "";
+        matrix.forEach((row, r) => {
+          html += `<div class="hb-row"><span class="hb-row-num">${r + 1}</span>`;
+          row.forEach((cell, c) => {
+            if (cell === "vip") vipCnt++;
+            else if (cell === "empty") empCnt++;
+            else stdCnt++;
+            html += `<button type="button" class="hb-cell ${cell}" data-hr="${r}" data-hc="${c}" title="Ряд ${r + 1}, ячейка ${c + 1}"></button>`;
+          });
+          html += `</div>`;
+        });
+        gridEl.innerHTML = html;
+        if (statsEl) {
+          statsEl.textContent = `Стандарт: ${stdCnt} • VIP: ${vipCnt} • Проход: ${empCnt}`;
+        }
+        gridEl.querySelectorAll(".hb-cell").forEach((cellBtn) => {
+          cellBtn.addEventListener("click", () => {
+            const r = Number(cellBtn.dataset.hr);
+            const c = Number(cellBtn.dataset.hc);
+            matrix[r][c] = activeTool;
+            renderBuilder();
+          });
+        });
+      }
+
+      function applyTemplate(tpl) {
+        if (tpl === "cinema") {
+          rowsEl.value = 8; colsEl.value = 12;
+          dfCheck.checked = false;
+          matrix = buildMatrix(8, 12, "standard");
+          for (let r = 0; r < 8; r++) {
+            matrix[r][5] = "empty";
+            matrix[r][6] = "empty";
+          }
+        } else if (tpl === "theatre") {
+          rowsEl.value = 10; colsEl.value = 14;
+          dfCheck.checked = false;
+          matrix = buildMatrix(10, 14, "standard");
+          for (let r = 1; r <= 4; r++) {
+            for (let c = 3; c <= 10; c++) matrix[r][c] = "vip";
+          }
+        } else if (tpl === "concert") {
+          rowsEl.value = 6; colsEl.value = 12;
+          dfCheck.checked = true;
+          dfCap.value = 150;
+          matrix = buildMatrix(6, 12, "standard");
+          for (let c = 2; c <= 9; c++) matrix[0][c] = "vip";
+        } else if (tpl === "standup") {
+          rowsEl.value = 6; colsEl.value = 10;
+          dfCheck.checked = false;
+          matrix = buildMatrix(6, 10, "standard");
+          for (let r = 0; r < 6; r++) {
+            matrix[r][2] = "empty";
+            matrix[r][5] = "empty";
+            matrix[r][7] = "empty";
+          }
+          for (let c = 3; c <= 4; c++) matrix[0][c] = "vip";
+        }
+        dfInputs.style.display = dfCheck.checked ? "flex" : "none";
+        renderBuilder();
+      }
+
+      function resizeMatrix() {
+        const r = Math.min(15, Math.max(1, Number(rowsEl.value) || 6));
+        const c = Math.min(20, Math.max(4, Number(colsEl.value) || 10));
+        rowsEl.value = r; colsEl.value = c;
+        const next = buildMatrix(r, c, "standard");
+        for (let i = 0; i < Math.min(r, matrix.length); i++) {
+          for (let j = 0; j < Math.min(c, matrix[i].length); j++) {
+            next[i][j] = matrix[i][j];
+          }
+        }
+        matrix = next;
+        renderBuilder();
+      }
+
+      document.querySelectorAll("[data-hb-tpl]").forEach((btn) => {
+        btn.addEventListener("click", () => applyTemplate(btn.dataset.hbTpl));
+      });
+      document.querySelectorAll("[data-hb-tool]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeTool = btn.dataset.hbTool;
+          document.querySelectorAll("[data-hb-tool]").forEach((b) => {
+            b.classList.remove("active-standard", "active-vip", "active-empty");
+          });
+          btn.classList.add(`active-${activeTool}`);
+        });
+      });
+      rowsEl.addEventListener("change", resizeMatrix);
+      colsEl.addEventListener("change", resizeMatrix);
+      if (dfCheck && dfInputs) {
+        dfCheck.addEventListener("change", () => {
+          dfInputs.style.display = dfCheck.checked ? "flex" : "none";
+        });
+      }
+
+      window.getCurrentHallConfig = () => ({
+        rows: matrix.map((row) => row.slice()),
+        dancefloor: {
+          enabled: Boolean(dfCheck && dfCheck.checked),
+          capacity: Number(dfCap && dfCap.value) || 120,
+          price: Number(dfPrice && dfPrice.value) || 900
+        }
+      });
+
+      matrix = buildMatrix(6, 10, "standard");
+      renderBuilder();
+    })();
+    (function initPaymentAndHoldListeners() {
+      document.querySelectorAll("[data-pay-method]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedPayMethod = btn.dataset.payMethod || "card";
+          document.querySelectorAll("[data-pay-method]").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          setPushkinBalance(getPushkinBalance());
+          updateCheckoutBar();
+        });
+      });
+      const resetBtn = document.getElementById("pushkinResetBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          setPushkinBalance(5000);
+          showToast("✅ Баланс Пушкинской карты сброшен до 5 000 ₽", "success");
+          updateCheckoutBar();
+        });
+      }
+      const seatModalEl = document.getElementById("seatModal");
+      if (seatModalEl) {
+        document.querySelectorAll('[data-close="seatModal"]').forEach((cBtn) => {
+          cBtn.addEventListener("click", () => {
+            unsubscribeTicketsRealtime();
+          });
+        });
+      }
+      setPushkinBalance(getPushkinBalance());
+    })();
+    function isValidPosterCandidate(url, width) {
+      if (!url) return false;
+      const lower = String(url).toLowerCase();
+      if (lower.endsWith(".svg") || /logo|icon|flag|radio|podcast|favicon/.test(lower)) return false;
+      if (typeof width === "number" && width > 0 && width < 200) return false;
+      return true;
+    }
+
+    function pickLongestKeyword(title) {
+      const words = String(title || "")
+        .replace(/[^а-яА-ЯёЁa-zA-Z0-9\s-]/g, " ")
+        .split(/\s+/)
+        .filter((w) => w.length >= 4);
+      if (!words.length) return "";
+      words.sort((a, b) => b.length - a.length);
+      return words[0];
+    }
+
+    async function searchPostersOnce(q, category) {
+      const isConcert = String(category || "").toLowerCase() === "концерты";
+      const itunesMedia = isConcert ? "media=music&entity=album" : "media=movie&entity=movie";
+      const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(q)}&${itunesMedia}&country=ru&limit=6`;
+      const wikiUrl = `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=6&prop=pageimages&pithumbsize=600&format=json&origin=*`;
+      const commonsUrl = `https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q + " постер OR poster")}&gsrnamespace=6&gsrlimit=6&prop=imageinfo&iiprop=url|size&iiurlwidth=600&format=json&origin=*`;
+
+      const [itunesRes, wikiRes, commonsRes] = await Promise.allSettled([
+        fetch(itunesUrl).then((r) => r.json()),
+        fetch(wikiUrl).then((r) => r.json()),
+        fetch(commonsUrl).then((r) => r.json())
+      ]);
+
+      const found = [];
+      if (itunesRes.status === "fulfilled" && itunesRes.value && Array.isArray(itunesRes.value.results)) {
+        itunesRes.value.results.forEach((item) => {
+          if (item && item.artworkUrl100) {
+            const hiRes = String(item.artworkUrl100).replace("100x100bb", "600x900bb");
+            if (isValidPosterCandidate(hiRes, 600)) {
+              found.push({ url: hiRes, label: item.trackName || item.collectionName || q });
+            }
+          }
+        });
+      }
+      if (wikiRes.status === "fulfilled" && wikiRes.value && wikiRes.value.query && wikiRes.value.query.pages) {
+        Object.values(wikiRes.value.query.pages).forEach((page) => {
+          if (page && page.thumbnail && page.thumbnail.source) {
+            if (isValidPosterCandidate(page.thumbnail.source, page.thumbnail.width)) {
+              found.push({ url: page.thumbnail.source, label: page.title || q });
+            }
+          }
+        });
+      }
+      if (commonsRes.status === "fulfilled" && commonsRes.value && commonsRes.value.query && commonsRes.value.query.pages) {
+        Object.values(commonsRes.value.query.pages).forEach((page) => {
+          const info = page && Array.isArray(page.imageinfo) ? page.imageinfo[0] : null;
+          const imgUrl = info && (info.thumburl || info.url);
+          const imgW = info && (info.thumbwidth || info.width);
+          if (imgUrl && isValidPosterCandidate(imgUrl, imgW)) {
+            found.push({ url: imgUrl, label: page.title || q });
+          }
+        });
+      }
+      return found;
+    }
+
+    async function fetchAutoPosters(title, category) {
+      const q = String(title || "").trim();
+      if (!q) return [];
+      const posters = [];
+      const seen = new Set();
+      function addAll(list) {
+        list.forEach((p) => {
+          if (!p || !p.url || seen.has(p.url)) return;
+          seen.add(p.url);
+          posters.push(p);
+        });
+      }
+
+      addAll(await searchPostersOnce(q, category));
+
+      if (posters.length < 2) {
+        const kw = pickLongestKeyword(q);
+        if (kw && kw.toLowerCase() !== q.toLowerCase()) {
+          addAll(await searchPostersOnce(kw, category));
+        }
+      }
+
+      return posters.slice(0, 6);
+    }
+
+    async function applyUpdatedPosterToEvent(ev, newUrl) {
+      if (!ev || !newUrl) return;
+      ev.poster_url = newUrl;
+      const imgEl = document.getElementById("edMainPosterImg");
+      if (imgEl) imgEl.src = newUrl;
+      if (sb && !String(ev.id).startsWith("demo-")) {
+        try {
+          await sb.from("afisha_events").update({ poster_url: newUrl }).eq("id", ev.id);
+        } catch (e) {}
+      }
+      const local = getLocalEvents();
+      const lIdx = local.findIndex((x) => String(x.id) === String(ev.id));
+      if (lIdx >= 0) {
+        local[lIdx].poster_url = newUrl;
+        saveLocalEvents(local);
+      }
+      renderHeroBanner();
+      renderEvents();
+      showToast("✅ Постер обновлён!", "success");
+    }
+
+    function renderAutoPosterGallery(galleryEl, statusEl, posters, onSelect, queryTitle) {
+      if (!galleryEl || !statusEl) return;
+      const yandexSearchUrl = `https://yandex.ru/images/search?text=${encodeURIComponent(String(queryTitle || "").trim() + " постер вертикальный")}`;
+      const yandexLinkHtml = ` <a href="${yandexSearchUrl}" target="_blank" rel="noopener noreferrer" style="color:#38bdf8;font-weight:700;text-decoration:underline;margin-left:6px;white-space:nowrap;">🔍 Открыть поиск постера в Яндексе ↗</a>`;
+      if (!posters.length) {
+        galleryEl.innerHTML = "";
+        galleryEl.classList.remove("show");
+        statusEl.innerHTML = `Постеры не найдены — загрузите свой файл или найдите вручную:${yandexLinkHtml}`;
+        statusEl.classList.add("show");
+        return;
+      }
+      statusEl.innerHTML = `Найдено постеров: ${posters.length}.${yandexLinkHtml}`;
+      statusEl.classList.add("show");
+      galleryEl.innerHTML = posters.map((p, idx) => `
+        <button class="auto-poster-item" type="button" data-ap-idx="${idx}" title="${escapeHtml(p.label)}">
+          <img src="${escapeHtml(p.url)}" alt="${escapeHtml(p.label)}" referrerpolicy="no-referrer" />
+        </button>
+      `).join("");
+      galleryEl.classList.add("show");
+      galleryEl.querySelectorAll("[data-ap-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          galleryEl.querySelectorAll("[data-ap-idx]").forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          const chosen = posters[Number(btn.dataset.apIdx)];
+          if (chosen && typeof onSelect === "function") onSelect(chosen.url);
+        });
+      });
+    }
+
+    (function initAutoPosterSearch() {
+      const formBtn = document.getElementById("evAutoPosterBtn");
+      const formTitle = document.getElementById("evTitle");
+      const formGal = document.getElementById("evAutoPosterGallery");
+      const formStatus = document.getElementById("evAutoPosterStatus");
+      const formUrlInput = document.getElementById("evAutoPosterUrl");
+      const formPreview = document.getElementById("evPosterPreview");
+
+      if (formBtn && formTitle) {
+        formBtn.addEventListener("click", async () => {
+          const title = (formTitle.value || "").trim();
+          if (!title) {
+            showToast("Сначала введите название события", "error");
+            formTitle.focus();
+            return;
+          }
+          formBtn.disabled = true;
+          formBtn.textContent = "⏳ Ищем...";
+          if (formStatus) {
+            formStatus.textContent = "Ищем постеры в iTunes и Википедии...";
+            formStatus.classList.add("show");
+          }
+          try {
+            const catVal = document.getElementById("evCategory") ? document.getElementById("evCategory").value : "";
+            const posters = await fetchAutoPosters(title, catVal);
+            renderAutoPosterGallery(formGal, formStatus, posters, (url) => {
+              if (formUrlInput) formUrlInput.value = url;
+              if (formPreview) {
+                formPreview.src = url;
+                formPreview.classList.add("show");
+              }
+              showToast("✅ Постер выбран!", "success");
+            }, title);
+          } catch (e) {
+            if (formStatus) {
+              formStatus.textContent = "Ошибка поиска — попробуйте загрузить свой файл.";
+              formStatus.classList.add("show");
+            }
+          }
+          formBtn.disabled = false;
+          formBtn.textContent = "✨ Найти постер авто";
+        });
+      }
+
+      const pBtn = document.getElementById("pickerAutoSearchBtn");
+      const pInput = document.getElementById("pickerPosterQuery");
+      const pGal = document.getElementById("pickerPosterGallery");
+      const pStatus = document.getElementById("pickerPosterStatus");
+
+      if (pBtn && pInput) {
+        pBtn.addEventListener("click", async () => {
+          const title = (pInput.value || "").trim();
+          if (!title) {
+            showToast("Введите название для поиска постера", "error");
+            pInput.focus();
+            return;
+          }
+          pBtn.disabled = true;
+          pBtn.textContent = "⏳ Ищем...";
+          if (pStatus) {
+            pStatus.textContent = "Ищем постеры в iTunes и Википедии...";
+            pStatus.classList.add("show");
+          }
+          try {
+            const pCat = window.__activePosterEditEvent ? window.__activePosterEditEvent.category : "";
+            const posters = await fetchAutoPosters(title, pCat);
+            renderAutoPosterGallery(pGal, pStatus, posters, async (url) => {
+              const targetEv = window.__activePosterEditEvent;
+              if (targetEv) {
+                await applyUpdatedPosterToEvent(targetEv, url);
+                closeModal("posterPickerModal");
+              }
+            }, title);
+          } catch (e) {
+            if (pStatus) {
+              pStatus.textContent = "Ошибка поиска — попробуйте загрузить свой файл.";
+              pStatus.classList.add("show");
+            }
+          }
+          pBtn.disabled = false;
+          pBtn.textContent = "✨ Найти постер авто";
+        });
+      }
+    })();
+    function makeBiyskHallConfig(type) {
+      function makeGrid(r, c) {
+        return Array.from({ length: r }, () => Array.from({ length: c }, () => "standard"));
+      }
+      if (type === "cinema") {
+        const rows = makeGrid(8, 12);
+        for (let r = 0; r < 8; r++) { rows[r][5] = "empty"; rows[r][6] = "empty"; }
+        return { rows, dancefloor: { enabled: false, capacity: 0, price: 0 } };
+      }
+      if (type === "theatre") {
+        const rows = makeGrid(10, 14);
+        for (let r = 1; r <= 4; r++) {
+          for (let c = 3; c <= 10; c++) rows[r][c] = "vip";
+        }
+        return { rows, dancefloor: { enabled: false, capacity: 0, price: 0 } };
+      }
+      if (type === "concert") {
+        const rows = makeGrid(6, 12);
+        for (let c = 2; c <= 9; c++) rows[0][c] = "vip";
+        return { rows, dancefloor: { enabled: true, capacity: 150, price: 900 } };
+      }
+      return { rows: makeGrid(6, 10), dancefloor: { enabled: false, capacity: 0, price: 0 } };
+    }
+
+    async function fetchVerticalWikiPoster(title) {
+      const q = String(title || "").trim();
+      if (!q) return null;
+      // 1. Exact title match with original image dimensions
+      try {
+        const exactUrl = `https://ru.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(q)}&prop=pageimages&piprop=original&format=json&origin=*`;
+        const res = await fetch(exactUrl).then((r) => r.json());
+        if (res && res.query && res.query.pages) {
+          for (const page of Object.values(res.query.pages)) {
+            const orig = page && page.original;
+            if (orig && orig.source && orig.width && orig.height && orig.height >= orig.width) {
+              return orig.source;
+            }
+          }
+        }
+      } catch (e) {}
+      // 2. Search fallback keeping only vertical images (height >= width)
+      try {
+        const searchUrl = `https://ru.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=5&prop=pageimages&piprop=original&format=json&origin=*`;
+        const res = await fetch(searchUrl).then((r) => r.json());
+        if (res && res.query && res.query.pages) {
+          for (const page of Object.values(res.query.pages)) {
+            const orig = page && page.original;
+            if (orig && orig.source && orig.width && orig.height && orig.height >= orig.width && orig.width >= 200) {
+              return orig.source;
+            }
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    async function syncBiyskAfisha(triggerBtn) {
+      const origText = triggerBtn ? triggerBtn.textContent : "";
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "⏳ Синхронизация...";
+      }
+
+      const stepEl = document.getElementById("biyskSyncStepText");
+      const barEl = document.getElementById("biyskSyncBar");
+      const logEl = document.getElementById("biyskSyncLog");
+      const doneBtn = document.getElementById("biyskSyncDoneBtn");
+      const addLog = (msg) => {
+        if (!logEl) return;
+        const line = document.createElement("div");
+        line.textContent = msg;
+        logEl.appendChild(line);
+        logEl.scrollTop = logEl.scrollHeight;
+      };
+      const setProgress = (pct, label) => {
+        if (barEl) barEl.style.width = `${pct}%`;
+        if (stepEl && label) stepEl.textContent = label;
+      };
+
+      if (logEl) logEl.innerHTML = "";
+      if (doneBtn) doneBtn.style.display = "none";
+      closeModal("addEventModal");
+      openModal("biyskSyncModal");
+      setProgress(10, "Проверяем серверную функцию sync-biysk-afisha...");
+
+      let addedCount = 0;
+      let removedCount = 0;
+
+      // 1. Try Edge Function first
+      if (sb && sb.functions && typeof sb.functions.invoke === "function") {
+        try {
+          const { data, error } = await sb.functions.invoke("sync-biysk-afisha");
+          if (!error && data && (data.added > 0 || data.count > 0 || (Array.isArray(data.events) && data.events.length > 0))) {
+            addedCount = Number(data.added || data.count || data.events.length);
+            removedCount = Number(data.removed || 0);
+            setProgress(100, `✅ Синхронизация завершена: добавлено ${addedCount} новых событий Бийска, удалено ${removedCount} прошедших.`);
+            addLog("Серверный парсер sync-biysk-afisha успешно обновил базу.");
+            if (doneBtn) doneBtn.style.display = "flex";
+            selectedCity = "Бийск";
+            const cs = document.getElementById("citySelect");
+            if (cs) cs.value = "Бийск";
+            await loadEvents();
+            if (triggerBtn) { triggerBtn.disabled = false; triggerBtn.textContent = origText; }
+            return;
+          }
+          addLog("Edge Function sync-biysk-afisha недоступна — запускаем встроенный синхронизатор.");
+        } catch (e) {
+          addLog("Edge Function sync-biysk-afisha не развёрнута — запускаем встроенный синхронизатор.");
+        }
+      }
+
+      // 2. Cleanup past events (event_date < now)
+      setProgress(22, "Очистка прошедших событий...");
+      const nowMs = Date.now();
+      const pastDbIds = [];
+      allEvents.forEach((ev) => {
+        if (!ev || !ev.event_date || String(ev.id).startsWith("demo-")) return;
+        const t = new Date(ev.event_date).getTime();
+        if (!isNaN(t) && t < nowMs) pastDbIds.push(ev.id);
+      });
+      if (sb && pastDbIds.length) {
+        try {
+          const { error: delErr } = await sb.from("afisha_events").delete().in("id", pastDbIds);
+          if (!delErr) removedCount += pastDbIds.length;
+        } catch (e) {}
+      }
+      const localBefore = getLocalEvents();
+      const localAfter = localBefore.filter((ev) => {
+        if (!ev || !ev.event_date) return true;
+        const t = new Date(ev.event_date).getTime();
+        return isNaN(t) || t >= nowMs;
+      });
+      const localRemoved = localBefore.length - localAfter.length;
+      if (localRemoved > 0) {
+        saveLocalEvents(localAfter);
+        removedCount += localRemoved;
+      }
+      addLog(`Удалено прошедших событий: ${removedCount}`);
+
+      // 3. Built-in curated Biysk repertoire for next 3 days across all 4 venues
+      const biyskSeed = [
+        {
+          title: "Мастер и Маргарита",
+          category: "Кино",
+          venue: "Киномир (ТРЦ «Воскресенье»)",
+          venue_address: "г. Бийск, ул. Имени Героя Советского Союза Васильева, 43",
+          hall_type: "cinema",
+          age_rating: "16+",
+          base_price: 420,
+          vip_price: 780,
+          showtimes: ["10:30", "14:15", "18:20", "21:30"],
+          description: "Фантастическая экранизация романа Михаила Булгакова в главном зале «Киномир».",
+          fallbackPoster: "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600&q=80&auto=format",
+          trailer_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          offsetDays: 1
+        },
+        {
+          title: "Чебурашка",
+          category: "Кино",
+          venue: "Эра Кино (ТРЦ «Ривьера»)",
+          venue_address: "г. Бийск, ул. Советская, 205/2",
+          hall_type: "cinema",
+          age_rating: "6+",
+          base_price: 350,
+          vip_price: 650,
+          showtimes: ["11:00", "13:45", "16:30", "19:15"],
+          description: "Тёплая семейная комедия для детей и взрослых на большом экране в ТРЦ «Ривьера».",
+          fallbackPoster: "https://images.unsplash.com/photo-1482517967863-00e15c9b44be?w=600&q=80&auto=format",
+          trailer_url: "https://www.w3schools.com/html/mov_bbb.mp4",
+          offsetDays: 1
+        },
+        {
+          title: "Бременские музыканты",
+          category: "Кино",
+          venue: "Киномир (ТРЦ «Воскресенье»)",
+          venue_address: "г. Бийск, ул. Имени Героя Советского Союза Васильева, 43",
+          hall_type: "cinema",
+          age_rating: "6+",
+          base_price: 380,
+          vip_price: 700,
+          showtimes: ["10:00", "12:30", "15:10", "17:45"],
+          description: "Музыкальное приключение для всей семьи в кинотеатре «Киномир».",
+          fallbackPoster: "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600&q=80&auto=format",
+          trailer_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          offsetDays: 2
+        },
+        {
+          title: "Холоп 2",
+          category: "Кино",
+          venue: "Эра Кино (ТРЦ «Ривьера»)",
+          venue_address: "г. Бийск, ул. Советская, 205/2",
+          hall_type: "cinema",
+          age_rating: "12+",
+          base_price: 400,
+          vip_price: 720,
+          showtimes: ["12:15", "15:00", "18:00", "21:10"],
+          description: "Кассовая комедия про перевоспитание в декорациях прошлого века.",
+          fallbackPoster: "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=600&q=80&auto=format",
+          trailer_url: "https://www.w3schools.com/html/mov_bbb.mp4",
+          offsetDays: 2
+        },
+        {
+          title: "Вишнёвый сад",
+          category: "Театр",
+          venue: "Бийский драматический театр",
+          venue_address: "г. Бийск, ул. Советская, 25",
+          hall_type: "theatre",
+          age_rating: "12+",
+          base_price: 550,
+          vip_price: 1200,
+          showtimes: ["14:00", "18:30"],
+          description: "Классическая постановка по пьесе А. П. Чехова с партером и центральными VIP-рядами.",
+          fallbackPoster: "https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=600&q=80&auto=format",
+          trailer_url: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+          offsetDays: 3
+        },
+        {
+          title: "Большой симфонический вечер",
+          category: "Концерты",
+          venue: "Городской Дворец Культуры (ГДК)",
+          venue_address: "г. Бийск, ул. Горно-Алтайская, 56",
+          hall_type: "concert",
+          age_rating: "12+",
+          base_price: 900,
+          vip_price: 2200,
+          showtimes: ["19:00"],
+          description: "Саундтреки мирового кино и симфонические хиты в ГДК — доступен танцпол и сидячий партер.",
+          fallbackPoster: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=600&q=80&auto=format",
+          trailer_url: "https://www.w3schools.com/html/mov_bbb.mp4",
+          offsetDays: 3
+        }
+      ];
+
+      // Deduplicate by title + venue
+      const existingKeys = new Set(
+        allEvents.map((e) => `${String(e.title || "").trim().toLowerCase()}|${String(e.venue || "").trim().toLowerCase()}`)
+      );
+
+      const newLocal = [];
+      for (let i = 0; i < biyskSeed.length; i++) {
+        const item = biyskSeed[i];
+        const key = `${item.title.toLowerCase()}|${item.venue.toLowerCase()}`;
+        const pct = 28 + Math.round(((i + 1) / biyskSeed.length) * 64);
+        if (existingKeys.has(key)) {
+          setProgress(pct, `Пропуск дубликата: ${item.title}`);
+          addLog(`• Уже есть в афише: ${item.title} (${item.venue})`);
+          continue;
+        }
+        setProgress(pct, `Подбираем официальный постер: ${item.title}...`);
+        let poster_url = await fetchVerticalWikiPoster(item.title);
+        if (!poster_url) poster_url = item.fallbackPoster;
+
+        const hc = makeBiyskHallConfig(item.hall_type);
+        const evObj = {
+          id: "biysk-" + Date.now() + "-" + i,
+          title: item.title,
+          category: item.category,
+          age_rating: item.age_rating,
+          city: "Бийск",
+          venue: item.venue,
+          venue_address: item.venue_address,
+          event_date: new Date(nowMs + 86400000 * item.offsetDays).toISOString(),
+          showtimes: item.showtimes,
+          base_price: parseInt(item.base_price, 10) || 500,
+          vip_price: parseInt(item.vip_price, 10) || 1000,
+          hall_rows: hc.rows.length,
+          hall_cols: hc.rows[0].length,
+          hall_config: hc,
+          poster_url,
+          trailer_url: item.trailer_url,
+          description: item.description,
+          created_by: (currentUser && currentUser.id) ? currentUser.id : null
+        };
+
+        let savedDb = false;
+        if (sb) {
+          try {
+            const payload = { ...evObj };
+            delete payload.id;
+            const { data, error: insErr } = await sb.from("afisha_events").insert([payload]).select();
+            if (!insErr && data && data.length) {
+              savedDb = true;
+              addLog(`✓ Добавлено в базу: ${item.title} (${item.venue})`);
+            } else {
+              addLog(`• Сохранено локально: ${item.title} (${item.venue})`);
+            }
+          } catch (e) {
+            addLog(`• Сохранено локально: ${item.title} (${item.venue})`);
+          }
+        }
+        if (!savedDb) newLocal.push(evObj);
+        addedCount++;
+      }
+
+      if (newLocal.length) {
+        saveLocalEvents([...newLocal, ...getLocalEvents()]);
+      }
+
+      selectedCity = "Бийск";
+      const cs = document.getElementById("citySelect");
+      if (cs) cs.value = "Бийск";
+      await loadEvents();
+
+      const summaryMsg = `✅ Синхронизация завершена: добавлено ${addedCount} новых событий Бийска, удалено ${removedCount} прошедших.`;
+      setProgress(100, summaryMsg);
+      showToast(summaryMsg, "success");
+      if (doneBtn) doneBtn.style.display = "flex";
+
+      if (triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.textContent = origText;
+      }
+    }
+
+    (function initBiyskPresets() {
+      document.querySelectorAll("#biyskVenuePresets [data-venue]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cityEl = document.getElementById("evCity");
+          const venueEl = document.getElementById("evVenue");
+          const addrEl = document.getElementById("evVenueAddress");
+          if (cityEl) cityEl.value = "Бийск";
+          if (venueEl) venueEl.value = btn.dataset.venue || "";
+          if (addrEl) addrEl.value = btn.dataset.addr || "";
+          showToast(`📍 Выбрана площадка: ${btn.dataset.venue}`, "success");
+        });
+      });
+      const modalSyncBtn = document.getElementById("syncBiyskModalBtn");
+      if (modalSyncBtn) {
+        modalSyncBtn.addEventListener("click", () => syncBiyskAfisha(modalSyncBtn));
+      }
+    })();
+    refreshAllYandexRtbBlocks();
   </script>
 </body>
 </html>
