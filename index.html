@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta name="mitgo-verification" content="0cb8ca5d-c286-42c9-b836-f09a729517ec" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.32" />
+  <meta name="app-version" content="1.0.33" />
   <title>🎟 Luma Афиша — Билеты, кино, концерты и мероприятия</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -2513,6 +2512,58 @@
     .yandex-rtb-slot.active {
       display: block;
     }
+    /* Official venue redirect overlay */
+    .redirect-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 9, 11, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .redirect-overlay.open {
+      display: flex;
+    }
+    .redirect-card {
+      max-width: 420px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 24px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .redirect-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.25);
+      border-top-color: #38bdf8;
+      animation: redirectSpin 0.8s linear infinite;
+    }
+    @keyframes redirectSpin {
+      to { transform: rotate(360deg); }
+    }
+    .redirect-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+    .redirect-url {
+      font-size: 12.5px;
+      color: #38bdf8;
+      word-break: break-all;
+      margin-top: 6px;
+    }
+
     /* Admin-only controls (hidden for regular visitors) */
     body:not(.is-admin) .admin-only-control {
       display: none !important;
@@ -2626,8 +2677,8 @@
           Выбрано: 0 билетов • 0 ₽
           <small>Нажмите на свободные кресла на схеме выше</small>
         </div>
-        <button class="buy-btn" id="payTicketsBtn" type="button" disabled style="opacity:0.45;cursor:not-allowed;padding:12px 20px;font-size:14px;">
-          💳 Оплатить и получить билеты
+        <button class="buy-btn" id="payTicketsBtn" type="button" style="padding:12px 20px;font-size:14px;">
+          🎟 Купить билет на сайте площадки ↗
         </button>
       </div>
     </div>
@@ -2777,6 +2828,10 @@
             <label class="form-label" for="evPoster">📁 Загрузить свой файл (JPG/PNG/WebP → luma-covers/afisha, 2:3)</label>
             <input class="form-input" id="evPoster" type="file" accept="image/jpeg,image/png,image/webp" />
             <img class="poster-upload-preview" id="evPosterPreview" alt="Предпросмотр постера" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="evOfficialUrl">Ссылка на официальную кассу / сайт кинотеатра или театра</label>
+            <input class="form-input" id="evOfficialUrl" type="url" placeholder="https://kinomir.ru / https://erakino.ru / https://bskdrama.ru / https://gdk-biysk.ru" />
           </div>
           <div class="form-group full">
             <label class="form-label" for="evTrailerUrl">Видео-трейлер (ссылка на MP4 / VK Видео / Rutube / YouTube)</label>
@@ -2971,6 +3026,14 @@
     </div>
   </div>
 
+  <div class="redirect-overlay" id="officialRedirectModal" role="status" aria-live="polite">
+    <div class="redirect-card">
+      <div class="redirect-spinner" aria-hidden="true"></div>
+      <div class="redirect-title" id="officialRedirectText">Перенаправляем на официальный сайт продажи билетов...</div>
+      <div class="redirect-url" id="officialRedirectUrl"></div>
+    </div>
+  </div>
+
   <div class="toast-wrap" id="toastWrap"></div>
 
   <script>
@@ -3000,6 +3063,39 @@
     function applyAdminUI() {
       const admin = isAdminUser();
       document.body.classList.toggle("is-admin", admin);
+    }
+
+    function getOfficialBookingUrl(event) {
+      if (!event) return "";
+      const explicit = String(event.official_url || "").trim();
+      if (explicit && /^https?:\/\//i.test(explicit)) return explicit;
+      const venue = String(event.venue || "").toLowerCase();
+      if (venue.includes("киномир")) return "https://kinomir.ru";
+      if (venue.includes("эра кино")) return "https://erakino.ru";
+      if (venue.includes("драматический театр") || venue.includes("драмтеатр")) return "https://bskdrama.ru";
+      if (venue.includes("гдк") || venue.includes("городской дворец культуры")) return "https://gdk-biysk.ru";
+      return "";
+    }
+
+    let redirectTimer = null;
+    function redirectToOfficialBooking(event) {
+      const url = getOfficialBookingUrl(event);
+      if (!url) {
+        showToast("Для этой площадки пока не указана ссылка на официальную кассу", "error");
+        return;
+      }
+      const overlay = document.getElementById("officialRedirectModal");
+      const textEl = document.getElementById("officialRedirectText");
+      const urlEl = document.getElementById("officialRedirectUrl");
+      const venueName = (event && event.venue) ? String(event.venue) : "официальный сайт площадки";
+      if (textEl) textEl.textContent = `Перенаправляем на официальный сайт продажи билетов: ${venueName}...`;
+      if (urlEl) urlEl.textContent = url;
+      if (overlay) overlay.classList.add("open");
+      if (redirectTimer) clearTimeout(redirectTimer);
+      redirectTimer = setTimeout(() => {
+        if (overlay) overlay.classList.remove("open");
+        window.open(url, "_blank", "noopener,noreferrer");
+      }, 1000);
     }
 
     function renderYandexRtbBlock(containerId) {
@@ -3873,7 +3969,8 @@
             </div>
             <div class="ed-cta-row">
               <div class="ed-price-box" id="edPriceBox"><small>билеты</small>от ${fmtPrice(sessionPriceForTime(ev.base_price || 500, parseShowtimes(ev)[0]))}</div>
-              <button class="ed-cta-btn" id="edBuyBtn" type="button">🎟 Выбрать места и купить билет</button>
+              <button class="ed-cta-btn" id="edBuyBtn" type="button">🎟 Выбрать места на схеме</button>
+              <button class="glass-btn" id="edOfficialBuyBtn" type="button" style="padding:12px 18px;font-weight:700;border-color:rgba(56,189,248,0.45);color:#38bdf8;">🎟 Купить билет на сайте площадки ↗</button>
               ${ev.trailer_url ? `<button class="glass-btn" id="edTrailerBtn" type="button" style="padding:12px 18px;font-weight:700;">▶️ Смотреть трейлер</button>` : ""}
             </div>
           </div>
@@ -4047,6 +4144,14 @@
       document.getElementById("edBuyBtn").onclick = () => {
         openSeatSelector(ev, selectedSessionTime);
       };
+      const edOffBtn = document.getElementById("edOfficialBuyBtn");
+      if (edOffBtn) {
+        if (!getOfficialBookingUrl(ev)) {
+          edOffBtn.style.display = "none";
+        } else {
+          edOffBtn.onclick = () => redirectToOfficialBooking(ev);
+        }
+      }
       const previewVid = document.getElementById("edPreviewVideo");
       const previewMuteBtn = document.getElementById("edPreviewMuteBtn");
       const previewBadge = document.getElementById("edPreviewBadge");
@@ -4489,30 +4594,32 @@
         }
       }
 
+      const hasOfficialUrl = Boolean(getOfficialBookingUrl(activeEvent));
       if (count === 0) {
-        summary.innerHTML = `Выбрано: 0 билетов • 0 ₽<small>Нажмите на свободные кресла или добавьте билеты на танцпол</small>`;
-        payBtn.disabled = true;
-        payBtn.style.opacity = "0.45";
-        payBtn.style.cursor = "not-allowed";
-        payBtn.textContent = isPushkin ? "🏛 Оплатить Пушкинской картой" : "💳 Оплатить и получить билеты";
+        summary.innerHTML = `Выбрано: 0 билетов • 0 ₽<small>Оформление билетов проходит на официальном сайте площадки</small>`;
+        payBtn.disabled = !hasOfficialUrl;
+        payBtn.style.opacity = hasOfficialUrl ? "1" : "0.45";
+        payBtn.style.cursor = hasOfficialUrl ? "pointer" : "not-allowed";
+        payBtn.textContent = "🎟 Купить билет на сайте площадки ↗";
       } else {
         const parts = [];
         if (dfQty > 0) parts.push(`Танцпол ×${dfQty}`);
         if (selectedSeats.length > 0) parts.push(selectedSeats.map((s) => `р.${s.row} м.${s.col}`).join(", "));
         const timerHtml = `<div class="hold-timer-badge">⏳ Бронь мест: ${formatHoldRemaining()}</div>`;
         summary.innerHTML = `Выбрано: ${count} ${pluralTickets(count)} • ${fmtPrice(total)}<small>${parts.join(" • ")}</small>${timerHtml}`;
-        payBtn.disabled = pushkinBlocked;
-        payBtn.style.opacity = pushkinBlocked ? "0.45" : "1";
-        payBtn.style.cursor = pushkinBlocked ? "not-allowed" : "pointer";
-        payBtn.textContent = isPushkin
-          ? `🏛 Оплатить Пушкинской картой (${fmtPrice(total)})`
-          : `💳 Оплатить и получить билеты (${fmtPrice(total)})`;
+        payBtn.disabled = !hasOfficialUrl;
+        payBtn.style.opacity = hasOfficialUrl ? "1" : "0.45";
+        payBtn.style.cursor = hasOfficialUrl ? "pointer" : "not-allowed";
+        payBtn.textContent = `🎟 Купить билет на сайте площадки ↗`;
       }
     }
 
     document.getElementById("payTicketsBtn").addEventListener("click", async () => {
+      if (!activeEvent) return;
+      redirectToOfficialBooking(activeEvent);
+      return;
       const dfQtyPay = Number(window.selectedDancefloorQty || 0);
-      if (!activeEvent || (selectedSeats.length === 0 && dfQtyPay === 0)) return;
+      if (selectedSeats.length === 0 && dfQtyPay === 0) return;
       const payBtn = document.getElementById("payTicketsBtn");
       payBtn.disabled = true;
       payBtn.textContent = "⏳ Оформляем билеты...";
@@ -4741,6 +4848,8 @@
       const hall_cols = parseInt(document.getElementById("evCols").value, 10) || 10;
       const description = document.getElementById("evDesc").value.trim();
       const posterFile = document.getElementById("evPoster").files[0] || null;
+      const official_url_el = document.getElementById("evOfficialUrl");
+      const official_url = (official_url_el && official_url_el.value ? official_url_el.value.trim() : "") || null;
       let trailer_url = (document.getElementById("evTrailerUrl").value || "").trim() || null;
       const trailerFile = document.getElementById("evTrailerFile").files[0] || null;
       if (trailerFile) {
@@ -4811,6 +4920,7 @@
         hall_cols,
         hall_config: window.getCurrentHallConfig ? window.getCurrentHallConfig() : null,
         poster_url,
+        official_url,
         trailer_url,
         description,
         created_by: (currentUser && currentUser.id) ? currentUser.id : null
@@ -5808,6 +5918,7 @@
           hall_cols: hc.rows[0].length,
           hall_config: hc,
           poster_url,
+          official_url: getOfficialBookingUrl({ venue: item.venue }) || null,
           trailer_url: item.trailer_url,
           description: item.description,
           created_by: (currentUser && currentUser.id) ? currentUser.id : null
