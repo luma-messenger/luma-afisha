@@ -4,7 +4,7 @@
   <meta name="mitgo-verification" content="0cb8ca5d-c286-42c9-b836-f09a729517ec" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.31" />
+  <meta name="app-version" content="1.0.32" />
   <title>🎟 Luma Афиша — Билеты, кино, концерты и мероприятия</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -2513,6 +2513,10 @@
     .yandex-rtb-slot.active {
       display: block;
     }
+    /* Admin-only controls (hidden for regular visitors) */
+    body:not(.is-admin) .admin-only-control {
+      display: none !important;
+    }
   </style>
   <script>window.yaContextCb = window.yaContextCb || [];</script>
   <script src="https://yandex.ru/ads/system/context.js" async></script>
@@ -2541,7 +2545,7 @@
 
       <div class="header-actions">
         <button class="glass-btn" id="favFilterBtn" type="button" title="Избранные события">❤️ <span class="badge-count" id="favCountBadge">0</span></button>
-        <button class="glass-btn" id="addEventBtn" type="button">➕ Добавить событие</button>
+        <button class="glass-btn admin-only-control" id="addEventBtn" type="button">➕ Добавить событие</button>
         <button class="glass-btn" id="myTicketsBtn" type="button">🎫 Мои билеты <span class="badge-count" id="ticketsCountBadge">0</span></button>
         <button class="theme-toggle-btn" id="themeToggleBtn" type="button" title="Переключить тему (тёмная / светлая)" aria-label="Переключить тему">☀️</button>
         <button class="glass-btn primary" id="lumaIdBtn" type="button">Luma ID</button>
@@ -2955,7 +2959,7 @@
     <button class="mbn-btn active" id="mbnAfisha" type="button"><span class="mbn-ic">🔥</span><span>Афиша</span></button>
     <button class="mbn-btn" id="mbnFav" type="button"><span class="mbn-ic">❤️</span><span>Избранное</span></button>
     <button class="mbn-btn" id="mbnTickets" type="button"><span class="mbn-ic">🎫</span><span>Билеты</span></button>
-    <button class="mbn-btn" id="mbnAdd" type="button"><span class="mbn-ic">➕</span><span>Создать</span></button>
+    <button class="mbn-btn admin-only-control" id="mbnAdd" type="button"><span class="mbn-ic">➕</span><span>Создать</span></button>
   </nav>
 
   <div class="cookie-banner" id="lumaCookieBanner" role="status" aria-live="polite">
@@ -2971,6 +2975,32 @@
 
   <script>
     const YANDEX_RTB_BLOCK_ID = ''; // Вставьте ваш R-A-XXXXXXX-1 после одобрения сайта в кабинете РСЯ
+    const ADMIN_SECRET_PARAM = 'luma2026';
+    const ADMIN_EMAILS = ['ТВОЙ_EMAIL@gmail.com']; // Укажите ваш личный email Luma ID
+
+    function hasAdminUrlKey() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("admin") === ADMIN_SECRET_PARAM;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isAdminUser() {
+      if (hasAdminUrlKey()) return true;
+      const email = currentUser && currentUser.email ? String(currentUser.email).trim().toLowerCase() : "";
+      if (!email) return false;
+      return ADMIN_EMAILS.some((adm) => {
+        const normalized = String(adm || "").trim().toLowerCase();
+        return normalized && normalized !== "твой_email@gmail.com" && normalized === email;
+      });
+    }
+
+    function applyAdminUI() {
+      const admin = isAdminUser();
+      document.body.classList.toggle("is-admin", admin);
+    }
 
     function renderYandexRtbBlock(containerId) {
       const el = document.getElementById(containerId);
@@ -3104,6 +3134,7 @@
     ];
 
     let currentUser = null;
+    applyAdminUI();
     let allEvents = [];
     let isUsingDemo = false;
     let selectedCity = "Бийск";
@@ -3617,8 +3648,8 @@
           <div class="empty-state">
             <div class="empty-state-icon">🎭</div>
             <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px;">События не найдены</div>
-            <p style="font-size:13.5px;margin-bottom:14px;">Попробуйте сменить город, категорию или поисковый запрос — или добавьте новое мероприятие.</p>
-            <button class="buy-btn" id="syncBiyskEmptyBtn" type="button" style="padding:11px 20px;font-size:13.5px;">🔄 Загрузить афишу Бийска авто</button>
+            <p style="font-size:13.5px;margin-bottom:14px;">Попробуйте сменить город, категорию или поисковый запрос.</p>
+            <button class="buy-btn admin-only-control" id="syncBiyskEmptyBtn" type="button" style="padding:11px 20px;font-size:13.5px;">🔄 Загрузить афишу Бийска авто</button>
           </div>`;
         const empSync = document.getElementById("syncBiyskEmptyBtn");
         if (empSync) empSync.addEventListener("click", () => syncBiyskAfisha(empSync));
@@ -3804,7 +3835,7 @@
               <span class="cat-tag">${icon} ${escapeHtml(ev.category || "Событие")}</span>
               <span class="age-badge">${escapeHtml(ev.age_rating || "12+")}</span>
             </div>
-            <button class="glass-btn" id="edChangePosterBtn" type="button" style="position:absolute;bottom:12px;left:12px;right:12px;justify-content:center;padding:8px 12px;font-size:12.5px;background:rgba(15,15,18,0.8);color:#f4f4f5;border-color:rgba(255,255,255,0.28);z-index:3;">🖼 Изменить постер</button>
+            <button class="glass-btn admin-only-control" id="edChangePosterBtn" type="button" style="position:absolute;bottom:12px;left:12px;right:12px;justify-content:center;padding:8px 12px;font-size:12.5px;background:rgba(15,15,18,0.8);color:#f4f4f5;border-color:rgba(255,255,255,0.28);z-index:3;">🖼 Изменить постер</button>
             <input id="edChangePosterInput" type="file" accept="image/jpeg,image/png,image/webp" style="display:none;" />
           </div>
           <div class="ed-info">
@@ -4855,15 +4886,17 @@
     // Luma ID Auth
     function updateAuthUI() {
       const btn = document.getElementById("lumaIdBtn");
-      if (!btn) return;
-      if (currentUser) {
-        const label = (currentUser.email || "Luma ID").split("@")[0];
-        btn.textContent = `👤 ${label}`;
-        btn.classList.remove("primary");
-      } else {
-        btn.textContent = "Luma ID";
-        btn.classList.add("primary");
+      if (btn) {
+        if (currentUser) {
+          const label = (currentUser.email || "Luma ID").split("@")[0];
+          btn.textContent = `👤 ${label}`;
+          btn.classList.remove("primary");
+        } else {
+          btn.textContent = "Luma ID";
+          btn.classList.add("primary");
+        }
       }
+      applyAdminUI();
     }
 
     document.getElementById("lumaIdBtn").addEventListener("click", async () => {
@@ -5004,8 +5037,14 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
     document.getElementById("mbnTickets").addEventListener("click", openMyTicketsModal);
-    document.getElementById("mbnAdd").addEventListener("click", () => openModal("addEventModal"));
-    document.getElementById("addEventBtn").addEventListener("click", () => openModal("addEventModal"));
+    document.getElementById("mbnAdd").addEventListener("click", () => {
+      if (!isAdminUser()) return;
+      openModal("addEventModal");
+    });
+    document.getElementById("addEventBtn").addEventListener("click", () => {
+      if (!isAdminUser()) return;
+      openModal("addEventModal");
+    });
     document.getElementById("myTicketsBtn").addEventListener("click", openMyTicketsModal);
     const refundGoBtn = document.getElementById("refundGoTicketsBtn");
     if (refundGoBtn) {
