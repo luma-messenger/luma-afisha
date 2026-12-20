@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="app-version" content="1.0.11" />
+  <meta name="app-version" content="1.0.13" />
   <title>🎟 Luma Афиша — Билеты, кино, концерты и мероприятия</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -1603,6 +1603,72 @@
       font-size: 13px;
       white-space: nowrap;
     }
+    .erid-mark-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+    .erid-mark-row.detail {
+      margin-top: 0;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .erid-mark-text {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .erid-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .erid-copy-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: var(--bg-elevated);
+    }
+    .erid-warn-box {
+      display: none;
+      margin-top: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #f59e0b;
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .erid-warn-box.show {
+      display: block;
+    }
+    [data-theme="light"] .erid-warn-box {
+      color: #b45309;
+      background: rgba(245, 158, 11, 0.14);
+    }
     @media (max-width: 640px) {
       .rsya-promo {
         padding-right: 8px;
@@ -1948,6 +2014,11 @@
           <div class="form-group full">
             <label class="form-label" for="evExternalUrl">Партнёрская ссылка на билеты (МТС Live / Ticketland)</label>
             <input class="form-input" id="evExternalUrl" type="url" placeholder="Ссылка на покупку билетов МТС Live (оставьте пустым для продажи через нашу схему зала)" />
+          </div>
+          <div class="form-group full">
+            <label class="form-label" for="evEridToken">Токен маркировки рекламы erid (из кабинета МТС Live / Adv.Cake)</label>
+            <input class="form-input" id="evEridToken" type="text" placeholder="Подтянется автоматически из ?erid=... или введите вручную" />
+            <div class="erid-warn-box" id="evEridWarn">⚠️ Внимание: в ссылке не найден токен erid! Сгенерируйте ссылку через кабинет Adv.Cake, чтобы избежать штрафов РКН</div>
           </div>
           <div class="form-group full">
             <label class="form-label" for="evDesc">Описание</label>
@@ -2501,6 +2572,57 @@
       `;
     }
 
+    function copyEridToken(token) {
+      if (!token) return;
+      const done = () => showToast(`✅ Токен erid скопирован: ${token}`, "success");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(token).then(done).catch(() => {
+          fallbackCopyErid(token);
+          done();
+        });
+      } else {
+        fallbackCopyErid(token);
+        done();
+      }
+    }
+
+    function fallbackCopyErid(token) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = token;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    function extractEridFromUrl(urlStr) {
+      const raw = String(urlStr || "").trim();
+      if (!raw) return "";
+      try {
+        const u = new URL(raw);
+        const param = u.searchParams.get("erid");
+        if (param && param.trim()) return param.trim();
+      } catch (e) {}
+      const match = raw.match(/[?&]erid=([^&#\s]+)/i);
+      return match && match[1] ? decodeURIComponent(match[1]).trim() : "";
+    }
+
+    function buildAdMarkHtml(ev, isDetail) {
+      if (!ev || !ev.external_ticket_url || !String(ev.external_ticket_url).trim()) return "";
+      const urlStr = String(ev.external_ticket_url).trim();
+      const erid = (ev.erid_token || extractEridFromUrl(urlStr) || "").trim();
+      const label = "Реклама • ПАО «МТС» (ИНН 7740000076)";
+      const cls = isDetail ? "erid-mark-row detail" : "erid-mark-row";
+      const eridHtml = erid
+        ? ` <span class="erid-mark-text">•</span> <button class="erid-copy-btn" type="button" data-copy-erid="${escapeHtml(erid)}" title="Нажмите, чтобы скопировать erid">erid: ${escapeHtml(erid)} 📋</button>`
+        : "";
+      return `<div class="${cls}"><span class="erid-mark-text">${label}</span>${eridHtml}</div>`;
+    }
+
     function initRsyaSlot(slotId) {
       const blockId = RSYA_BLOCKS[slotId];
       if (!blockId) return;
@@ -2573,6 +2695,7 @@
                 <div class="event-meta-row">🗓 ${escapeHtml(fmtEventDate(ev.event_date))}</div>
                 <div class="event-meta-row">📍 ${escapeHtml(ev.venue || "Площадка не указана")} (${escapeHtml(ev.city || "Бийск")})</div>
               </div>
+              ${buildAdMarkHtml(ev, false)}
               <div class="event-footer">
                 <div class="event-price"><small>билеты</small>от ${fmtPrice(ev.base_price || 500)}</div>
                 <button class="buy-btn" type="button" data-buy-id="${escapeHtml(ev.id)}">${ev.external_ticket_url ? "Купить билет ↗" : "Купить билет"}</button>
@@ -2589,6 +2712,12 @@
       initRsyaSlot("yandex_rtb_main");
       grid.querySelectorAll("[data-open-add-event]").forEach((btn) => {
         btn.addEventListener("click", () => openModal("addEventModal"));
+      });
+      grid.querySelectorAll("[data-copy-erid]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          copyEridToken(btn.dataset.copyErid);
+        });
       });
 
       grid.querySelectorAll("[data-fav-id]").forEach((btn) => {
@@ -2697,6 +2826,7 @@
               <span class="ed-tag">${escapeHtml(ev.age_rating || "12+")}</span>
               ${isPartner ? `<span class="ed-tag" style="border-color:rgba(227,6,17,0.5);">Билеты: ${partnerName}</span>` : `<span class="ed-tag">QR-билет Luma</span>`}
             </div>
+            ${buildAdMarkHtml(ev, true)}
             <h1 class="ed-title">${escapeHtml(ev.title)}</h1>
             <div class="ed-meta-list">
               <div class="ed-meta-item">🗓 <strong>${escapeHtml(fmtEventDate(ev.event_date))}</strong></div>
@@ -2767,6 +2897,12 @@
       initRsyaSlot("yandex_rtb_event");
       view.querySelectorAll("[data-open-add-event]").forEach((btn) => {
         btn.addEventListener("click", () => openModal("addEventModal"));
+      });
+      view.querySelectorAll("[data-copy-erid]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          copyEridToken(btn.dataset.copyErid);
+        });
       });
       const refundCard = document.getElementById("edRefundPolicyCard");
       if (refundCard) {
@@ -3098,6 +3234,7 @@
       const hall_cols = Number(document.getElementById("evCols").value) || 10;
       const description = document.getElementById("evDesc").value.trim();
       const external_ticket_url = (document.getElementById("evExternalUrl").value || "").trim() || null;
+      const erid_token = (document.getElementById("evEridToken").value || extractEridFromUrl(external_ticket_url) || "").trim() || null;
       const posterFile = document.getElementById("evPoster").files[0] || null;
 
       let poster_url = "";
@@ -3141,6 +3278,7 @@
         hall_cols,
         poster_url,
         external_ticket_url,
+        erid_token,
         description,
         created_by: currentUser ? currentUser.id : null
       };
@@ -3165,12 +3303,39 @@
       e.target.reset();
       const prevEl = document.getElementById("evPosterPreview");
       if (prevEl) { prevEl.src = ""; prevEl.classList.remove("show"); }
+      const eridWarnReset = document.getElementById("evEridWarn");
+      if (eridWarnReset) eridWarnReset.classList.remove("show");
       closeModal("addEventModal");
       selectedCity = city;
       document.getElementById("citySelect").value = city;
       showToast(insertedInDb ? "✅ Событие добавлено в базу afisha_events!" : "✅ Событие добавлено в афишу!", "success");
       await loadEvents();
     });
+
+    (function initEridAutoCheck() {
+      const urlEl = document.getElementById("evExternalUrl");
+      const tokenEl = document.getElementById("evEridToken");
+      const warnEl = document.getElementById("evEridWarn");
+      if (!urlEl || !tokenEl || !warnEl) return;
+
+      function syncEridState(autoFill) {
+        const urlVal = (urlEl.value || "").trim();
+        const urlErid = extractEridFromUrl(urlVal);
+        if (autoFill && urlErid && !tokenEl.value.trim()) {
+          tokenEl.value = urlErid;
+        }
+        const effectiveErid = (tokenEl.value || urlErid || "").trim();
+        if (urlVal && !effectiveErid) {
+          warnEl.classList.add("show");
+        } else {
+          warnEl.classList.remove("show");
+        }
+      }
+
+      urlEl.addEventListener("input", () => syncEridState(true));
+      urlEl.addEventListener("change", () => syncEridState(true));
+      tokenEl.addEventListener("input", () => syncEridState(false));
+    })();
 
     // Luma ID Auth
     function updateAuthUI() {
